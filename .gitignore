@@ -1,0 +1,9 @@
+server/node_modules
+server/uploads
+panels/v3/backend/node_modules
+projects/insight-hub/node_modules
+projects/hamqadam/node_modules
+projects/cactus/node_modules
+
+
+**/node_modules

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نقشه راه شفاف و کاربردی پروژه هم‌قدم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .section-card {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+        .task-board th, .task-board td {
+            padding: 1.25rem 1rem;
+            text-align: right;
+            border-bottom: 1px solid #374151;
+            vertical-align: middle;
+        }
+        .task-board thead th {
+            font-weight: 700;
+            color: #d1d5db;
+            background-color: #374151;
+        }
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+        .backend-badge { border-color: #34d399; background-color: rgba(16, 185, 129, 0.1); color: #a7f3d0; }
+        .frontend-badge { border-color: #60a5fa; background-color: rgba(59, 130, 246, 0.1); color: #bfdbfe; }
+        .bot-badge { border-color: #c084fc; background-color: rgba(168, 85, 247, 0.1); color: #e9d5ff; }
+        .design-badge { border-color: #fb7185; background-color: rgba(244, 63, 94, 0.1); color: #fecdd3; }
+        .lead-badge { border-color: #facc15; background-color: rgba(245, 158, 11, 0.1); color: #fef08a; }
+        
+        .status-done { color: #34d399; }
+        .status-doing { color: #facc15; }
+        .status-todo { color: #9ca3af; }
+
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <header class="bg-gray-900/80 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-700 mb-12">
+        <div class="container mx-auto px-6 py-5">
+            <h1 class="text-3xl md:text-4xl font-bold text-white text-center">نقشه راه پروژه هم‌قدم: رسیدن به نسخه اول</h1>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6">
+
+        <!-- 1. What are we building? -->
+        <section id="vision" class="section-card">
+            <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-bullseye mr-3 text-indigo-400"></i>۱. ما چه چیزی می‌سازیم و هدف چیست؟</h2>
+            <p class="text-lg text-gray-300 leading-relaxed">
+                ما در حال ساخت پلتفرمی به نام **«هم‌قدم»** هستیم. هدف اصلی، ایجاد یک فضای آنلاین است که در آن افراد بتوانند:
+            </p>
+            <ul class="list-disc list-inside mt-4 space-y-2 text-gray-400">
+                <li>ایده‌ها و پروژه‌های خود را در قالب **پست** معرفی کنند.</li>
+                <li>برای پیشبرد ایده‌هایشان **تیم** بسازند و دیگران را به همکاری دعوت کنند.</li>
+                <li>با دیگران ارتباط برقرار کرده و شبکه‌ای از متخصصین و همفکران تشکیل دهند.</li>
+            </ul>
+            <p class="mt-4 text-lg text-gray-300">در **یک ماه آینده**، ما یک نسخه اولیه و کاملاً کاربردی از این پلتفرم را می‌سازیم که تمام این قابلیت‌های اصلی را داشته باشد.</p>
+        </section>
+
+        <!-- 2. Team and Collaboration -->
+        <section id="team" class="section-card">
+            <h2 class="text-3xl font-bold mb-6 flex items-center"><i class="fas fa-users mr-3 text-green-400"></i>۲. معرفی تیم و ساختار همکاری</h2>
+            <p class="text-gray-400 mb-6">موفقیت ما در گرو همکاری شفاف است. هر فرد در تیم، ضمن داشتن تخصص اصلی، در یک یا چند تیم کاری فعالیت می‌کند. این تیم‌ها به صورت نزدیک با هم در ارتباط هستند.</p>
+            
+            <h3 class="text-2xl font-bold mb-4">اعضای تیم و نقش‌ها</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">مهدی</h4>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <span class="role-badge lead-badge"><i class="fas fa-crown"></i>هماهنگ‌کننده فنی</span>
+                        <span class="role-badge backend-badge">توسعه‌دهنده بک‌اند</span>
+                    </div>
+                </div>
+                <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">امیر</h4>
+                    <div class="mt-2"><span class="role-badge backend-badge"><i class="fas fa-server"></i>توسعه‌دهنده بک‌اند</span></div>
+                </div>
+                 <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">محمدرضا</h4>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                         <span class="role-badge lead-badge"><i class="fas fa-crown"></i>هماهنگ‌کننده فرانت‌اند</span>
+                         <span class="role-badge frontend-badge">توسعه‌دهنده فرانت‌اند</span>
+                    </div>
+                </div>
+                 <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">ایمان</h4>
+                     <div class="mt-2 flex flex-wrap gap-2">
+                        <span class="role-badge design-badge"><i class="fas fa-pencil-ruler"></i>طراح محصول (UI/UX)</span>
+                        <span class="role-badge frontend-badge">توسعه‌دهنده فرانت‌اند</span>
+                    </div>
+                </div>
+                <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">علی</h4>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <span class="role-badge lead-badge"><i class="fas fa-crown"></i>هماهنگ‌کننده ربات</span>
+                        <span class="role-badge bot-badge">توسعه‌دهنده ربات</span>
+                    </div>
+                </div>
+                <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">محمد</h4>
+                    <div class="mt-2"><span class="role-badge bot-badge"><i class="fab fa-telegram-plane"></i>توسعه‌دهنده ربات</span></div>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-bold mt-8 mb-4">ارتباط بین تیم‌ها چگونه است؟</h3>
+            <p class="text-gray-400 mb-4">برای پیاده‌سازی هر قابلیت، تیم‌ها باید با هم صحبت کنند. این جدول مشخص می‌کند چه کسانی باید با هم در ارتباط باشند:</p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-700/50">
+                        <tr>
+                            <th class="p-3">برای انجام...</th>
+                            <th class="p-3">چه تیم‌هایی باید هماهنگ باشند؟</th>
+                            <th class="p-3">مسئول هماهنگی</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-700">
+                            <td class="p-3">قابلیت‌های جدید (مثلاً لاگین کاربر)</td>
+                            <td class="p-3">بک‌اند، فرانت‌اند، ربات</td>
+                            <td class="p-3">مهدی</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="p-3">طراحی ظاهر یک صفحه جدید</td>
+                            <td class="p-3">طراحی (ایمان) و فرانت‌اند (محمدرضا)</td>
+                            <td class="p-3">ایمان</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3">اتصال ربات به یک قابلیت جدید</td>
+                            <td class="p-3">بک‌اند (امیر) و ربات (علی)</td>
+                            <td class="p-3">علی</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- 3. Final Product Description -->
+        <section id="final-product" class="section-card">
+            <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-check-circle mr-3 text-teal-400"></i>۳. محصول نهایی فاز اول: در پایان ماه چه چیزی خواهیم داشت؟</h2>
+            <p class="text-lg text-gray-300 leading-relaxed">
+                در پایان این یک ماه، ما یک سیستم کاملاً کارا خواهیم داشت. یک کاربر جدید به نام «سارا» می‌تواند کارهای زیر را به راحتی انجام دهد:
+            </p>
+            <ul class="list-decimal list-inside mt-4 space-y-3 text-gray-400">
+                <li>از طریق وب‌سایت با ایمیل خود **ثبت‌نام** کند یا از طریق ربات تلگرام به صورت خودکار وارد سیستم شود.</li>
+                <li>وارد **داشبورد شخصی** خود شده و پروفایلش (شامل نام و بیوگرافی) را ویرایش کند.</li>
+                <li>یک **تیم جدید** برای ایده استارتاپی خود بسازد.</li>
+                <li>یک **پست** با توضیحات کامل در مورد ایده خود ایجاد و آن را در صفحه تیم منتشر کند.</li>
+                <li>دوستش «علی» را از طریق ایمیل یا آیدی تلگرام به تیم خود **دعوت** کند.</li>
+                <li>علی یک **نوتیفیکیشن** در ربات تلگرام خود دریافت می‌کند و با زدن یک دکمه، عضویت در تیم سارا را می‌پذیرد.</li>
+                <li>افراد دیگر می‌توانند پست سارا را ببینند، برای آن **کامنت** بگذارند و سارا نوتیفیکیشن کامنت جدید را در تلگرام دریافت کند.</li>
+            </ul>
+        </section>
+
+        <!-- 4. One-Month Task Board -->
+        <section id="task-board" class="section-card">
+            <h2 class="text-3xl font-bold mb-6 flex items-center"><i class="fas fa-calendar-alt mr-3 text-blue-400"></i>۴. برنامه کاری یک ماهه: از امروز تا نسخه اول</h2>
+            <p class="text-lg text-gray-400 mb-6">این برنامه به ۴ هفته تقسیم شده است. هدف، تمرکز و رسیدن به اهداف هفتگی است.</p>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm task-board">
+                    <!-- Week 1: Foundation & Login -->
+                    <thead class="bg-gray-800">
+                        <tr><th colspan="4" class="text-xl text-center p-4 rounded-t-lg">هفته اول: زیرساخت‌ها و ورود کامل کاربر</th></tr>
+                        <tr class="bg-gray-700"><th class="font-normal">هدف هفته: کاربر بتواند از طریق وب و ربات وارد سیستم شود و پروفایل خود را ببیند.</th><th>تیم</th><th>مسئول انجام</th><th>وضعیت</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>تکمیل و تست نهایی APIهای ورود و ثبت‌نام</td><td>بک‌اند</td><td>امیر</td><td><i class="fas fa-play-circle status-doing"></i> در حال انجام</td></tr>
+                        <tr><td>طراحی نهایی صفحات ورود، ثبت‌نام و داشبورد در Figma</td><td>طراحی</td><td>ایمان</td><td><i class="fas fa-check-circle status-done"></i> انجام شده</td></tr>
+                        <tr><td>ساخت صفحات ورود و ثبت‌نام در وب‌سایت و اتصال به API</td><td>فرانت‌اند</td><td>محمدرضا</td><td><i class="fas fa-play-circle status-doing"></i> در حال انجام</td></tr>
+                        <tr><td>اتصال ربات به API لاگین و ذخیره اطلاعات کاربر</td><td>ربات</td><td>علی، محمد</td><td><i class="fas fa-play-circle status-doing"></i> در حال انجام</td></tr>
+                    </tbody>
+
+                    <!-- Week 2: Content Creation -->
+                    <thead class="bg-gray-800">
+                        <tr><th colspan="4" class="text-xl text-center p-4">هفته دوم: ساخت تیم و تولید محتوا</th></tr>
+                        <tr class="bg-gray-700"><th class="font-normal">هدف هفته: کاربر بتواند تیم و پست بسازد و آنها را در داشبورد خود ببیند.</th><th>تیم</th><th>مسئول انجام</th><th>وضعیت</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>پیاده‌سازی APIهای ساخت و ویرایش Team و Post</td><td>بک‌اند</td><td>امیر، مهدی</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                        <tr><td>ساخت صفحه داشبورد با لیست تیم‌ها و پست‌های کاربر</td><td>فرانت‌اند</td><td>محمدرضا</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                        <tr><td>طراحی و ساخت صفحه فرم ایجاد پست با ادیتور متن</td><td>طراحی/فرانت‌اند</td><td>ایمان</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                        <tr><td>پیاده‌سازی دستورات `ساخت تیم` و `ساخت پست` در ربات</td><td>ربات</td><td>محمد</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                    </tbody>
+                    
+                    <!-- Week 3: Interactions & Notifications -->
+                    <thead class="bg-gray-800">
+                        <tr><th colspan="4" class="text-xl text-center p-4">هفته سوم: تعاملات و سیستم نوتیفیکیشن</th></tr>
+                        <tr class="bg-gray-700"><th class="font-normal">هدف هفته: فعال‌سازی سیستم دعوت به تیم و ارسال نوتیفیکیشن.</th><th>تیم</th><th>مسئول انجام</th><th>وضعیت</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>پیاده‌سازی منطق و API دعوت به تیم (دعوت، قبول/رد)</td><td>بک‌اند</td><td>امیر</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                        <tr><td>پیاده‌سازی APIهای کامنت و سرویس نوتیفیکیشن مرکزی</td><td>بک‌اند</td><td>مهدی</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                        <tr><td>طراحی و ساخت بخش نوتیفیکیشن‌ها و کامنت‌ها در وب‌سایت</td><td>فرانت‌اند</td><td>محمدرضا، ایمان</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                        <tr><td>ارسال نوتیفیکیشن دعوت و کامنت از طریق ربات با دکمه‌های پاسخ</td><td>ربات</td><td>علی</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                    </tbody>
+
+                     <!-- Week 4: Final Touches & Deployment -->
+                    <thead class="bg-gray-800">
+                        <tr><th colspan="4" class="text-xl text-center p-4 rounded-b-lg">هفته چهارم: تست نهایی و استقرار</th></tr>
+                        <tr class="bg-gray-700"><th class="font-normal">هدف هفته: یک سیستم پایدار و بدون باگ که آماده استفاده کاربران باشد.</th><th>تیم</th><th>مسئول انجام</th><th>وضعیت</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>تست کامل و یکپارچه کل سیستم</td><td>همه تیم‌ها</td><td>مهدی</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                        <tr><td>آماده‌سازی سرور و فرآیند استقرار (Deployment)</td><td>بک‌اند</td><td>مهدی</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                        <tr><td>رفع باگ‌های گزارش‌شده و بهبود نهایی ظاهر سایت</td><td>فرانت‌اند</td><td>محمدرضا، ایمان</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                        <tr><td>استقرار نسخه اول و ارائه داخلی به تیم</td><td>همه تیم‌ها</td><td>مهدی</td><td><i class="far fa-circle status-todo"></i> برای انجام</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8 mt-4 border-t border-gray-800">
+        <p class="text-gray-500">این سند زنده است و با پیشرفت پروژه، با هم آن را به‌روز خواهیم کرد. موفق باشید!</p>
+    </footer>
+
+</body>
+</html>
+

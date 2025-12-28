@@ -1,0 +1,119 @@
+/* --- Showcase Page Specific Styles --- */
+.theme-showcase {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+    /*overflow: hidden;*/
+}
+
+.showcase-container {
+    width: 100%;
+    max-width: 1200px;
+    text-align: center;
+    z-index: 1;
+}
+
+.showcase-header {
+    margin-bottom: 4rem;
+    animation: fadeInDown 1s ease-out;
+}
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    animation: fadeInUp 1s ease-out 0.3s;
+    animation-fill-mode: backwards;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.project-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 1rem;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    text-decoration: none;
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.project-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.project-card .card-border {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent-primary));
+    transition: background 0.3s ease;
+}
+
+/* Accent colors for different themes */
+.project-card.theme-dark { --accent-primary: #bf8bff; }
+.project-card.theme-cactus { --accent-primary: #56d364; }
+.project-card.theme-sky { --accent-primary: #58a6ff; }
+
+
+.project-card .card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.project-logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 1rem;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+.project-name {
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.project-tagline {
+    font-size: 0.9rem;
+    color: #a0aec0; /* text-gray-400 */
+}
+
+.new-project-card {
+    border-style: dashed;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.new-project-card .plus-icon {
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: 1rem;
+    color: var(--accent-primary);
+}
+
+.login-prompt {
+    margin-top: 2rem;
+    color: #a0aec0; /* text-gray-400 */
+}
+.login-prompt a {
+    color: #fff;
+}

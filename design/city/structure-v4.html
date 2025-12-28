@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>شهر زنده و مسیر اکتشاف</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap');
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Vazirmatn', sans-serif;
+      background: linear-gradient(135deg, #a0c1ff, #4a69bd);
+      overflow: hidden;
+      color: #fff;
+      direction: rtl;
+      user-select: none;
+    }
+    #city-map {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80') no-repeat center center/cover;
+      filter: brightness(0.8);
+      overflow: hidden;
+      cursor: grab;
+    }
+    #city-map.grabbing { cursor: grabbing; }
+
+    /* کسب‌وکارها */
+    .business {
+      position: absolute;
+      background: rgba(255 255 255 / 0.9);
+      color: #222;
+      padding: 10px 15px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      min-width: 140px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+    .business:hover {
+      transform: scale(1.2);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      z-index: 10;
+    }
+
+    /* مسیر حرکت */
+    #trail-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* راهنمای مجازی */
+    #guide {
+      position: fixed;
+      bottom: 20px; left: 20px;
+      width: 180px;
+      background: rgba(255 255 255 / 0.95);
+      color: #222;
+      padding: 15px 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      font-weight: 600;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      z-index: 15;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    #guide img {
+      width: 50px;
+      border-radius: 50%;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    /* دکمه‌ها و کنترل‌ها */
+    #controls {
+      position: fixed;
+      top: 20px; left: 20px;
+      background: rgba(0,0,0,0.5);
+      padding: 12px 18px;
+      border-radius: 12px;
+      color: #fff;
+      user-select: none;
+      z-index: 15;
+      font-weight: 700;
+    }
+    #controls button {
+      background: #4a69bd;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 700;
+      margin: 0 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    #controls button:hover {
+      background: #2c3e91;
+    }
+
+    /* ماموریت‌ها */
+    #missions {
+      position: fixed;
+      top: 80px; left: 20px;
+      background: rgba(255 255 255 / 0.9);
+      color: #222;
+      padding: 15px 20px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      width: 260px;
+      font-weight: 600;
+      font-size: 14px;
+      user-select: none;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 15;
+    }
+    #missions h3 {
+      margin: 0 0 10px 0;
+      text-align: center;
+      color: #4a69bd;
+    }
+    #missions ul {
+      padding: 0; margin: 0;
+      list-style: none;
+    }
+    #missions ul li {
+      margin-bottom: 8px;
+      padding-left: 18px;
+      position: relative;
+      cursor: default;
+    }
+    #missions ul li::before {
+      content: "⬤";
+      position: absolute;
+      left: 0;
+      color: #4a69bd;
+      font-size: 16px;
+      top: 1px;
+    }
+    #missions ul li.completed {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+  </style>
+</head>
+<body>
+
+<div id="city-map" tabindex="0"></div>
+
+<canvas id="trail-canvas"></canvas>
+
+<div id="guide">
+  <img src="https://cdn-icons-png.flaticon.com/512/147/147144.png" alt="Guide" />
+  <div id="guide-message">سلام! بیا با هم شهر رو بگردیم :)</div>
+</div>
+
+<div id="controls">
+  <button id="start-tour">شروع تور کافه‌ها</button>
+  <button id="choose-path">انتخاب مسیر</button>
+</div>
+
+<div id="missions">
+  <h3>ماموریت‌ها</h3>
+  <ul id="mission-list">
+    <li data-id="1">دیدن کافه ققنوس</li>
+    <li data-id="2">بازدید از فروشگاه دیجیتال</li>
+    <li data-id="3">ملاقات با کتابفروشی محلی</li>
+  </ul>
+</div>
+
+<script>
+  const cityMap = document.getElementById('city-map');
+  const trailCanvas = document.getElementById('trail-canvas');
+  const ctx = trailCanvas.getContext('2d');
+  const guideMessage = document.getElementById('guide-message');
+  const missionList = document.getElementById('mission-list');
+  const startTourBtn = document.getElementById('start-tour');
+  const choosePathBtn = document.getElementById('choose-path');
+
+  // داده‌های کسب‌وکارها (مختصات بر اساس نسبت 0-1 در صفحه)
+  const businesses = [
+    { id: 1, name: 'کافه ققنوس', xRatio: 0.2, yRatio: 0.4, type: 'کافه' },
+    { id: 2, name: 'فروشگاه دیجیتال', xRatio: 0.5, yRatio: 0.3, type: 'فروشگاه' },
+    { id: 3, name: 'کتابفروشی محلی', xRatio: 0.7, yRatio: 0.6, type: 'کتابفروشی' },
+    { id: 4, name: 'رستوران سیب', xRatio: 0.3, yRatio: 0.75, type: 'رستوران' },
+    { id: 5, name: 'کافه ماه', xRatio: 0.8, yRatio: 0.2, type: 'کافه' },
+  ];
+
+  // نگهداری موقعیت‌های واقعی برای انیمیشن
+  let width, height;
+
+  // لیست کسب‌وکارهای روی صفحه
+  const businessElems = [];
+
+  // مسیر حرکت کاربر
+  const trail = [];
+
+  // حالت تور فعال یا خیر
+  let tourActive = false;
+
+  // وضعیت ماموریت‌ها
+  const missions = {
+    1: false,
+    2: false,
+    3: false,
+  };
+
+  // موقعیت دوربین (مرکز نمایش)
+  let cameraX = 0;
+  let cameraY = 0;
+
+  // مقدار زوم (1 = 100%)
+  let zoom = 1;
+
+  // جهت حرکت انیمیشن تور (ایندکس در businesses)
+  let tourIndex = 0;
+
+  // ساخت المان کسب‌وکارها و قرار دادن روی صفحه
+  function renderBusinesses() {
+    cityMap.innerHTML = ''; // پاک کردن قبلی
+    width = cityMap.clientWidth;
+    height = cityMap.clientHeight;
+
+    businesses.forEach((biz) => {
+      const el = document.createElement('div');
+      el.className = 'business';
+      el.textContent = biz.name;
+      el.style.left = (biz.xRatio * width) + 'px';
+      el.style.top = (biz.yRatio * height) + 'px';
+      el.dataset.id = biz.id;
+      cityMap.appendChild(el);
+
+      el.addEventListener('click', () => {
+        moveCameraTo(biz.xRatio * width, biz.yRatio * height);
+        markMissionCompleted(biz.id);
+        guideSay(`شما به "${biz.name}" رسیدید!`);
+      });
+
+      businessElems.push(el);
+    });
+  }
+
+  // حرکت نرم دوربین به مختصات
+  function moveCameraTo(targetX, targetY) {
+    const duration = 1200;
+    const startX = cameraX;
+    const startY = cameraY;
+    const deltaX = targetX - startX;
+    const deltaY = targetY - startY;
+    let startTime = null;
+
+    function animate(time) {
+      if (!startTime) startTime = time;
+      const elapsed = time - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      cameraX = startX + deltaX * progress;
+      cameraY = startY + deltaY * progress;
+
+      updateView();
+
+      // ذخیره مسیر حرکت برای ترسیم
+      trail.push({ x: cameraX, y: cameraY });
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+
+  // به‌روزرسانی نمایش نقشه و کسب‌وکارها با توجه به cameraX/Y و zoom
+  function updateView() {
+    const offsetX = width / 2 - cameraX;
+    const offsetY = height / 2 - cameraY;
+
+    cityMap.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${zoom})`;
+
+    // آپدیت مسیر حرکت
+    drawTrail();
+  }
+
+  // رسم مسیر حرکت (Trail)
+  function drawTrail() {
+    ctx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+    if (trail.length < 2) return;
+
+    ctx.strokeStyle = 'rgba(255, 215, 0, 0.8)';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    ctx.beginPath();
+    const start = trail[0];
+    ctx.moveTo(start.x, start.y);
+    for (let i = 1; i < trail.length; i++) {
+      ctx.lineTo(trail[i].x, trail[i].y);
+    }
+    ctx.stroke();
+  }
+
+  // پیام راهنمای مجازی
+  function guideSay(text) {
+    guideMessage.textContent = text;
+  }
+
+  // علامت زدن ماموریت کامل شده
+  function markMissionCompleted(id) {
+    if (missions[id]) return; // قبلاً انجام شده
+    missions[id] = true;
+    const li = missionList.querySelector(`li[data-id="${id}"]`);
+    if (li) li.classList.add('completed');
+  }
+
+  // شروع تور کافه‌ها (حرکت خودکار بین کافه‌ها)
+  function startTour() {
+    if (tourActive) return;
+    tourActive = true;
+    guideSay('تور کافه‌ها شروع شد! آماده باش :)');
+    tourIndex = 0;
+    tourStep();
+  }
+
+  // قدم بعدی تور
+  function tourStep() {
+    if (!tourActive) return;
+
+    // فیلتر فقط کافه‌ها
+    const cafes = businesses.filter(b => b.type === 'کافه');
+    if (tourIndex >= cafes.length) {
+      guideSay('تور کافه‌ها تمام شد! خوش گذشت؟');
+      tourActive = false;
+      return;
+    }
+
+    const biz = cafes[tourIndex];
+    moveCameraTo(biz.xRatio * width, biz.yRatio * height);
+
+    // پیام راهنما
+    guideSay(`در حال رفتن به "${biz.name}"...`);
+
+    // علامت ماموریت
+    markMissionCompleted(biz.id);
+
+    tourIndex++;
+    setTimeout(tourStep, 2000 + 1300); // 2 ثانیه توقف + 1.3 ثانیه حرکت
+  }
+
+  // انتخاب مسیر توسط کاربر (چندراهی)
+  function choosePath() {
+    if (tourActive) return;
+    guideSay('کدوم مسیر رو دوست داری بری؟\n۱) کافه‌ها\n۲) فروشگاه‌ها\n۳) کتابفروشی‌ها');
+    const choice = prompt('عدد مسیر را وارد کنید (1 کافه، 2 فروشگاه، 3 کتابفروشی)');
+    if (!choice) {
+      guideSay('مسیر انتخاب نشد!');
+      return;
+    }
+    const map = { '1': 'کافه', '2': 'فروشگاه', '3': 'کتابفروشی' };
+    const selectedType = map[choice.trim()];
+    if (!selectedType) {
+      guideSay('عدد نامعتبر است!');
+      return;
+    }
+
+    guideSay(`مسیر "${selectedType}" انتخاب شد. حرکت شروع می‌شود.`);
+    tourIndex = 0;
+    tourActive = true;
+
+    const filtered = businesses.filter(b => b.type === selectedType);
+
+    function step() {
+      if (!tourActive || tourIndex >= filtered.length) {
+        guideSay('مسیر تمام شد. ممنون که گشتی زدی!');
+        tourActive = false;
+        return;
+      }
+      const biz = filtered[tourIndex];
+      moveCameraTo(biz.xRatio * width, biz.yRatio * height);
+      guideSay(`در حال رفتن به "${biz.name}"...`);
+      markMissionCompleted(biz.id);
+      tourIndex++;
+      setTimeout(step, 2000 + 1300);
+    }
+    step();
+  }
+
+  // تنظیم اندازه کانواس مسیر
+  function resizeCanvas() {
+    trailCanvas.width = cityMap.clientWidth;
+    trailCanvas.height = cityMap.clientHeight;
+  }
+
+  // کشیدن نقشه اولیه
+  function init() {
+    renderBusinesses();
+    resizeCanvas();
+    cameraX = width / 2;
+    cameraY = height / 2;
+    updateView();
+    guideSay('سلام! بیا با هم شهر رو بگردیم :)');
+  }
+
+  // کشیدن مجدد در هنگام تغییر اندازه صفحه
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    updateView();
+  });
+
+  // کنترل دکمه‌ها
+  startTourBtn.addEventListener('click', startTour);
+  choosePathBtn.addEventListener('click', choosePath);
+
+  // فعال کردن قابلیت درگ نقشه با ماوس
+  let dragging = false;
+  let dragStart = { x: 0, y: 0 };
+  let cameraStart = { x: 0, y: 0 };
+
+  cityMap.addEventListener('mousedown', (e) => {
+    dragging = true;
+    dragStart = { x: e.clientX, y: e.clientY };
+    cameraStart = { x: cameraX, y: cameraY };
+    cityMap.classList.add('grabbing');
+  });
+  window.addEventListener('mouseup', () => {
+    dragging = false;
+    cityMap.classList.remove('grabbing');
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    cameraX = cameraStart.x - dx;
+    cameraY = cameraStart.y - dy;
+    updateView();
+  });
+
+  // راه‌اندازی اولیه
+  init();
+
+</script>
+
+</body>
+</html>

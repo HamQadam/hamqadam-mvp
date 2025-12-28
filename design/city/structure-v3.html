@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fa" >
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>شبیه‌ساز گشت و گذار شهری حرفه‌ای</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap');
+        * {
+            box-sizing: border-box;
+        }
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            overflow: hidden;
+            font-family: 'Vazirmatn', sans-serif;
+            direction: rtl;
+            background: linear-gradient(to bottom, #1e2a47, #5472d3);
+            user-select: none;
+            color: #eee;
+        }
+
+        /* آسمان شب با حرکت ابر و چراغ */
+        #sky {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at center, #141e30 0%, #243b55 70%);
+            overflow: hidden;
+            z-index: -10;
+            filter: brightness(0.85);
+        }
+        .cloud {
+            position: absolute;
+            background: #e0e6f2;
+            border-radius: 50%;
+            opacity: 0.15;
+            filter: drop-shadow(0 1px 2px rgba(255 255 255, 0.2));
+            animation: moveClouds linear infinite;
+            box-shadow:
+                    40px 10px 0 #e0e6f2,
+                    70px 20px 0 #e0e6f2,
+                    100px 0px 0 #e0e6f2;
+        }
+        .cloud1 {
+            width: 120px; height: 60px;
+            top: 80px; left: -180px;
+            animation-duration: 90s;
+            animation-delay: 0s;
+        }
+        .cloud2 {
+            width: 90px; height: 45px;
+            top: 130px; left: -250px;
+            animation-duration: 75s;
+            animation-delay: 15s;
+        }
+        .cloud3 {
+            width: 150px; height: 70px;
+            top: 190px; left: -350px;
+            animation-duration: 120s;
+            animation-delay: 30s;
+        }
+        @keyframes moveClouds {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(140vw); }
+        }
+
+        /* چراغ های چشمک زن روی ساختمان */
+        #cityLights {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: -5;
+            background: repeating-radial-gradient(
+                    circle at 40% 20%,
+                    #ffeb3b88 0 4px,
+                    transparent 4px 7px
+            ), repeating-radial-gradient(
+                    circle at 60% 50%,
+                    #ffeb3b88 0 5px,
+                    transparent 5px 9px
+            );
+            animation: blinkLights 1.5s ease-in-out infinite;
+            filter: blur(1.2px);
+            opacity: 0.4;
+        }
+        @keyframes blinkLights {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.6; }
+        }
+
+        header {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            width: 320px;
+            background: rgba(255 255 255 / 0.12);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            box-shadow: 0 0 12px #4466ffaa;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+        }
+        header input[type="search"] {
+            width: 100%;
+            font-size: 16px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #ddd;
+            padding: 8px 12px;
+            border-radius: 20px;
+            box-shadow: inset 0 0 12px #4466ff33;
+            transition: box-shadow 0.3s ease;
+        }
+        header input[type="search"]:focus {
+            box-shadow: inset 0 0 20px #aac4ffcc;
+            color: white;
+        }
+
+        #cityMapContainer {
+            position: fixed;
+            top: 70px;
+            bottom: 70px;
+            left: 10px;
+            right: 10px;
+            overflow: hidden;
+            cursor: grab;
+            border-radius: 20px;
+            box-shadow: 0 0 30px #4477ff55 inset;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 80%);
+            user-select: none;
+            touch-action: none;
+            perspective: 900px;
+            z-index: 1;
+        }
+
+        #cityMap {
+            position: absolute;
+            top: 0; left: 0;
+            width: 2000px; height: 1400px;
+            background:
+                    repeating-linear-gradient(
+                            0deg,
+                            #3a3a3a 0 60px,
+                            #2c2c2c 60px 70px
+                    ),
+                    repeating-linear-gradient(
+                            90deg,
+                            #3a3a3a 0 60px,
+                            #2c2c2c 60px 70px
+                    );
+            border-radius: 20px;
+            box-shadow: inset 0 0 45px #000000aa;
+            filter: drop-shadow(0 5px 8px rgba(0,0,0,0.8));
+            transition: transform 0.3s ease;
+        }
+
+        .business {
+            position: absolute;
+            width: 120px;
+            padding: 14px 18px;
+            background: rgba(33 33 33 / 0.85);
+            border-radius: 18px;
+            box-shadow: 0 0 18px #0091eaaa;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+            color: #80d8ff;
+            user-select: none;
+            transition:
+                    transform 0.3s ease,
+                    box-shadow 0.35s ease,
+                    filter 0.35s ease,
+                    background-color 0.35s ease;
+            filter: drop-shadow(0 1px 4px #0086ca99);
+            will-change: transform;
+        }
+        .business img {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 2px 3px #0091ea99);
+            transition: transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        /* حرکت شناور خیلی ملایم */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .business {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* حالت عادی */
+        .business.dimmed {
+            filter: grayscale(70%) brightness(0.6);
+            pointer-events: none;
+            user-select: none;
+            animation-play-state: paused;
+        }
+
+        /* حالت انتخاب شده و جستجو شده */
+        .business.highlighted {
+            z-index: 1000;
+            filter: drop-shadow(0 0 12px #00e5ffcc);
+            background: linear-gradient(145deg, #0091eaaa, #00d4ffcc);
+            color: #ffffff;
+            animation-play-state: paused;
+            transform: scale(1.3) translateZ(60px);
+            box-shadow: 0 0 25px #00e5ffcc, 0 0 60px #00e5ffbb;
+        }
+
+        /* افکت روی بیزینس در حالت هاور */
+        .business:hover:not(.dimmed):not(.highlighted) {
+            box-shadow: 0 0 30px #33aaffcc;
+            filter: brightness(1.1);
+            transform: scale(1.12);
+            z-index: 20;
+            animation-play-state: paused;
+        }
+
+        /* پنل اطلاعات بیزینس انتخاب شده */
+        #businessInfo {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(5 5 15 / 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 18px 26px;
+            width: 320px;
+            color: #cceeff;
+            box-shadow: 0 0 25px #00e5ffbb;
+            font-weight: 600;
+            box-sizing: border-box;
+            user-select: none;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 1200;
+        }
+        #businessInfo.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #businessInfo h3 {
+            margin: 0 0 6px 0;
+            font-size: 22px;
+        }
+        #businessInfo p {
+            margin: 0;
+            font-size: 14px;
+            color: #a0c4ffdd;
+            line-height: 1.3;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="sky">
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="cloud cloud3"></div>
+</div>
+<div id="cityLights"></div>
+
+<header>
+    <input type="search" id="searchBox" placeholder="جستجو کسب و کارها..." autocomplete="off" />
+</header>
+
+<div id="cityMapContainer">
+    <div id="cityMap">
+        <!-- نمونه بیزینس ها -->
+        <div class="business" data-name="کافه آسمان" data-desc="کافه‌ای با بهترین قهوه‌ها و فضای دلنشین" style="top: 200px; left: 380px;">
+            <img src="https://img.icons8.com/ios-filled/50/00bfff/coffee.png" alt="کافه" />
+            کافه آسمان
+        </div>
+        <div class="business" data-name="فروشگاه دیجیتال" data-desc="آخرین گجت‌ها و لوازم الکترونیکی" style="top: 340px; left: 720px;">
+            <img src="https://img.icons8.com/ios-filled/50/00bfff/laptop.png" alt="دیجیتال" />
+            فروشگاه دیجیتال
+        </div>
+        <div class="business" data-name="کتابخانه مرکزی" data-desc="بزرگ‌ترین کتابخانه شهر با هزاران عنوان کتاب" style="top: 530px; left: 1200px;">
+            <img src="https://img.icons8.com/ios-filled/50/00bfff/book.png" alt="کتابخانه" />
+            کتابخانه مرکزی
+        </div>
+        <div class="business" data-name="رستوران سنتی" data-desc="غذاهای اصیل و فضای گرم و خانوادگی" style="top: 450px; left: 980px;">
+            <img src="https://img.icons8.com/ios-filled/50/00bfff/restaurant.png" alt="رستوران" />
+            رستوران سنتی
+        </div>
+        <div class="business" data-name="باشگاه ورزشی" data-desc="دوره‌های تخصصی ورزشی و بدنسازی" style="top: 300px; left: 1600px;">
+            <img src="https://img.icons8.com/ios-filled/50/00bfff/dumbbell.png" alt="باشگاه" />
+            باشگاه ورزشی
+        </div>
+    </div>
+</div>
+
+<div id="businessInfo"></div>
+
+<script>
+    const cityMap = document.getElementById('cityMap');
+    const businesses = [...document.querySelectorAll('.business')];
+    const infoPanel = document.getElementById('businessInfo');
+    const searchBox = document.getElementById('searchBox');
+    const mapContainer = document.getElementById('cityMapContainer');
+
+    let isDragging = false;
+    let startX, startY, scrollLeft, scrollTop;
+
+    // Drag to move map with inertia effect
+    let velocityX = 0;
+    let velocityY = 0;
+    let animationFrameId;
+
+    mapContainer.addEventListener('mousedown', e => {
+        isDragging = true;
+        startX = e.pageX - mapContainer.offsetLeft;
+        startY = e.pageY - mapContainer.offsetTop;
+        scrollLeft = mapContainer.scrollLeft;
+        scrollTop = mapContainer.scrollTop;
+        mapContainer.style.cursor = 'grabbing';
+
+        cancelAnimationFrame(animationFrameId);
+        velocityX = 0;
+        velocityY = 0;
+    });
+
+    mapContainer.addEventListener('mouseleave', () => {
+        isDragging = false;
+        mapContainer.style.cursor = 'grab';
+    });
+
+    mapContainer.addEventListener('mouseup', () => {
+        isDragging = false;
+        mapContainer.style.cursor = 'grab';
+        applyInertia();
+    });
+
+    mapContainer.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        e.preventDefault();
+
+        const x = e.pageX - mapContainer.offsetLeft;
+        const y = e.pageY - mapContainer.offsetTop;
+        const walkX = (x - startX) * 1.5;
+        const walkY = (y - startY) * 1.5;
+
+        velocityX = walkX - (scrollLeft - mapContainer.scrollLeft);
+        velocityY = walkY - (scrollTop - mapContainer.scrollTop);
+
+        mapContainer.scrollLeft = scrollLeft - walkX;
+        mapContainer.scrollTop = scrollTop - walkY;
+    });
+
+    function applyInertia() {
+        velocityX *= 0.95;
+        velocityY *= 0.95;
+
+        if (Math.abs(velocityX) > 0.5 || Math.abs(velocityY) > 0.5) {
+            mapContainer.scrollLeft -= velocityX;
+            mapContainer.scrollTop -= velocityY;
+            animationFrameId = requestAnimationFrame(applyInertia);
+        }
+    }
+
+    // زوم نرم با چرخ موس + Ctrl
+    mapContainer.addEventListener('wheel', e => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+
+        const scaleStep = 0.1;
+        let currentScale = Number(cityMap.style.transform.replace(/[^\d.]/g, '')) || 1;
+        if (e.deltaY < 0) {
+            currentScale = Math.min(currentScale + scaleStep, 2);
+        } else {
+            currentScale = Math.max(currentScale - scaleStep, 0.7);
+        }
+
+        cityMap.style.transformOrigin = `${e.offsetX}px ${e.offsetY}px`;
+        cityMap.style.transform = `scale(${currentScale})`;
+    }, { passive: false });
+
+    // انتخاب بیزینس و نمایش توضیحات
+    function clearHighlights() {
+        businesses.forEach(b => {
+            b.classList.remove('highlighted');
+            b.classList.remove('dimmed');
+        });
+    }
+    function highlightBusiness(business) {
+        clearHighlights();
+        business.classList.add('highlighted');
+        businesses.filter(b => b !== business).forEach(b => b.classList.add('dimmed'));
+    }
+
+    businesses.forEach(b => {
+        b.addEventListener('click', () => {
+            highlightBusiness(b);
+            infoPanel.classList.add('active');
+            infoPanel.innerHTML = `
+          <h3>${b.dataset.name}</h3>
+          <p>${b.dataset.desc}</p>
+        `;
+            // Scroll map to center business
+            const rect = b.getBoundingClientRect();
+            const containerRect = mapContainer.getBoundingClientRect();
+            const scrollX = (b.offsetLeft + b.offsetWidth/2) - containerRect.width/2;
+            const scrollY = (b.offsetTop + b.offsetHeight/2) - containerRect.height/2;
+            mapContainer.scrollTo({ left: scrollX, top: scrollY, behavior: 'smooth' });
+        });
+        b.addEventListener('mouseenter', () => {
+            if (!b.classList.contains('highlighted')) {
+                b.style.transform = 'scale(1.12)';
+                b.style.filter = 'brightness(1.2)';
+                b.style.zIndex = '30';
+            }
+        });
+        b.addEventListener('mouseleave', () => {
+            if (!b.classList.contains('highlighted')) {
+                b.style.transform = '';
+                b.style.filter = '';
+                b.style.zIndex = '';
+            }
+        });
+    });
+
+    // جستجو
+    searchBox.addEventListener('input', e => {
+        const val = e.target.value.trim().toLowerCase();
+        if (!val) {
+            clearHighlights();
+            infoPanel.classList.remove('active');
+            return;
+        }
+        let found = false;
+        businesses.forEach(b => {
+            if (b.dataset.name.toLowerCase().includes(val)) {
+                highlightBusiness(b);
+                found = true;
+                infoPanel.classList.add('active');
+                infoPanel.innerHTML = `
+            <h3>${b.dataset.name}</h3>
+            <p>${b.dataset.desc}</p>
+          `;
+                // Scroll to first matched business
+                const containerRect = mapContainer.getBoundingClientRect();
+                const scrollX = (b.offsetLeft + b.offsetWidth/2) - containerRect.width/2;
+                const scrollY = (b.offsetTop + b.offsetHeight/2) - containerRect.height/2;
+                mapContainer.scrollTo({ left: scrollX, top: scrollY, behavior: 'smooth' });
+            }
+        });
+        if (!found) {
+            clearHighlights();
+            infoPanel.classList.remove('active');
+        }
+    });
+
+</script>
+</body>
+</html>

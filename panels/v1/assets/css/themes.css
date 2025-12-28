@@ -1,0 +1,306 @@
+/* --- Base Variables & Animated Background --- */
+:root {
+    --font-fa: 'Vazirmatn', sans-serif;
+}
+#background-wrap {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: -1; overflow: hidden;
+    transition: background-color 0.5s, opacity 0.5s;
+}
+.ball {
+    position: absolute; border-radius: 100%;
+    animation: move-ball 25s infinite alternate ease-in-out;
+    opacity: 0;
+    transition: opacity 0.8s;
+}
+@keyframes move-ball {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    100% { transform: translate(15vw, -20vh) scale(1.3) rotate(180deg); }
+}
+
+/* ================================================= */
+/* ============= THEME DEFINITIONS ================= */
+/* ================================================= */
+
+/* --- 1. THEME: SHOWCASE (For index.html) --- */
+.theme-showcase {
+    --bg-primary: #000000;
+    --text-primary: #ffffff;
+    --accent-primary: #ffffff;
+    background-color: #000;
+}
+.theme-showcase #background-wrap {
+    background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+}
+
+/* --- 2. THEME: DARK (Default Hamqadam) - BEAUTIFUL BACKGROUND RESTORED --- */
+.theme-dark {
+    --bg-primary: #010409;
+    --bg-secondary: #0d1117;
+    --bg-tertiary: #161b22;
+    --bg-secondary-translucent: rgba(13, 17, 23, 0.7);
+    --border-color: #30363d;
+    --text-primary: #e6edf3;
+    --text-secondary: #7d8590;
+    --accent-primary: #bf8bff;
+    --accent-secondary: #72f;
+    --accent-primary-translucent: rgba(191, 139, 255, 0.1);
+}
+.theme-dark #background-wrap .ball {
+    opacity: 0.1; /* Make balls visible */
+}
+.theme-dark .ball-1 { background: #58a6ff; width: 300px; height: 300px; top: 10%; left: 10%; filter: blur(80px); }
+.theme-dark .ball-2 { background: #db61a2; width: 400px; height: 400px; top: 60%; left: 70%; filter: blur(90px); animation-duration: 30s; }
+.theme-dark .ball-3 { background: #d2a8ff; width: 250px; height: 250px; top: 40%; left: 40%; filter: blur(70px); animation-duration: 20s; }
+
+
+/* --- 3. THEME: LIGHT - IMPROVED BACKGROUND --- */
+.theme-light {
+    --bg-primary: #dfffe3;
+    --bg-secondary: #d5f8fd;
+    --bg-tertiary: #2c974b;
+    --bg-secondary-translucent: rgba(255, 255, 255, 0.7);
+    --border-color: #d0d7de;
+    --text-primary: #1f2328;
+    --text-secondary: #57606a;
+    --accent-primary: #0969da;
+    --accent-secondary: #2c974b;
+    --accent-primary-translucent: rgba(9, 105, 218, 0.1);
+}
+.theme-light #background-wrap {
+    /* A subtle, clean background for light theme */
+    background: linear-gradient(180deg, #ffffff 0%, #f0f2f5 100%);
+}
+
+
+/* --- 4. THEME: CACTUS (Dark Green) --- */
+.theme-cactus {
+    --bg-primary: #0a191e;
+    --bg-secondary: #132d2f;
+    --bg-tertiary: #1a3c3e;
+    --bg-secondary-translucent: rgba(19, 45, 47, 0.7);
+    --border-color: #2a5a5f;
+    --text-primary: #c9d1d9;
+    --text-secondary: #8b949e;
+    --accent-primary: #44754b;
+    --accent-secondary: #98d59e;
+    --accent-primary-translucent: rgba(46, 160, 67, 0.1);
+}
+.theme-cactus #background-wrap {
+    background: linear-gradient(to top, #0a191e, #132d2f);
+}
+
+/* --- 5. THEME: SKY (Light Blue) --- */
+.theme-sky {
+    --bg-primary: #eef8ff;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f0f6fc;
+    --bg-secondary-translucent: rgba(255, 255, 255, 0.7);
+    --border-color: #c9e2f5;
+    --text-primary: #0c2444;
+    --text-secondary: #4a6a8f;
+    --accent-primary: #0969da;
+    --accent-secondary: #58a6ff;
+    --accent-primary-translucent: rgba(9, 105, 218, 0.1);
+}
+.theme-sky #background-wrap {
+    background: linear-gradient(to bottom, #d6eaff, #f0f8ff);
+}
+
+
+/* --- ۶. THEME: PASTEL DREAM - Light Pink, Sky Blue, Soft Green --- */
+.theme-pastel-dream {
+    --bg-primary: #fdf8fa; /* Very light pink background */
+    --bg-secondary: #f1f8ff; /* Very light blue for cards/sections */
+    --bg-tertiary: #f0fff4; /* Soft mint green for highlights */
+    --bg-secondary-translucent: rgba(241, 248, 255, 0.7);
+    --border-color: #e0e7ef; /* Soft, light grey border */
+    --text-primary: #2d3748; /* Dark, readable text color */
+    --text-secondary: #718096; /* Lighter grey for secondary text */
+    --accent-primary: #87CEEB; /* Sky blue accent */
+    --accent-secondary: #98FB98; /* Pale green accent */
+    --accent-primary-translucent: rgba(135, 206, 235, 0.15);
+}
+
+/* --- Animated Background Balls for Pastel Dream Theme --- */
+.theme-pastel-dream #background-wrap .ball {
+    opacity: 0.5; /* Make balls visible on light background */
+}
+
+/* Ball 1: A soft pink color */
+.theme-pastel-dream .ball-1 {
+    background: #ffc0cb; /* Pink */
+    width: 350px;
+    height: 350px;
+    top: 5%;
+    left: 15%;
+    filter: blur(80px);
+    animation-duration: 25s;
+}
+
+/* Ball 2: A bright sky blue */
+.theme-pastel-dream .ball-2 {
+    background: #87CEEB; /* Sky Blue */
+    width: 450px;
+    height: 450px;
+    top: 50%;
+    left: 60%;
+    filter: blur(95px);
+    animation-duration: 35s;
+}
+
+/* Ball 3: A gentle pastel green */
+.theme-pastel-dream .ball-3 {
+    background: #b6e6d1; /* Pastel Green */
+    width: 300px;
+    height: 300px;
+    top: 30%;
+    left: 45%;
+    filter: blur(75px);
+    animation-duration: 22s;
+}
+
+
+/* --- 7. THEME: AURORA GLOW - Inspired by Blue & Lilac Gradient --- */
+.theme-aurora-glow {
+    --bg-primary: #0d1117; /* Deep, dark space blue */
+    --bg-secondary: #161b22; /* Lighter shade for surfaces */
+    --bg-tertiary: #010409;
+    --bg-secondary-translucent: rgba(22, 27, 34, 0.7);
+    --border-color: #30363d; /* Subtle border */
+    --text-primary: #e6edf3; /* Bright text for readability */
+    --text-secondary: #7d8590; /* Dimmer text for secondary info */
+    --accent-primary: #58a6ff; /* Vibrant Blue from gradient */
+    --accent-secondary: #d2a8ff; /* Soft Lilac from gradient */
+    --accent-primary-translucent: rgba(88, 166, 255, 0.1);
+}
+
+/* --- Gradient Text Class Using Theme Accents --- */
+.theme-aurora-glow .gradient-text {
+    background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-fill-color: transparent;
+}
+
+
+/* --- Animated Background Balls for Aurora Glow Theme --- */
+.theme-aurora-glow #background-wrap .ball {
+    opacity: 0.15; /* A bit more visible for a stronger glow */
+}
+
+/* Ball 1: Vibrant Blue */
+.theme-aurora-glow .ball-1 {
+    background: var(--accent-primary);
+    width: 300px;
+    height: 300px;
+    top: 10%;
+    left: 10%;
+    filter: blur(80px);
+    animation-duration: 28s;
+}
+
+/* Ball 2: Soft Lilac */
+.theme-aurora-glow .ball-2 {
+    background: var(--accent-secondary);
+    width: 400px;
+    height: 400px;
+    top: 60%;
+    left: 70%;
+    filter: blur(90px);
+    animation-duration: 32s;
+}
+
+/* Ball 3: A complementary deep pink for a rich aurora effect */
+.theme-aurora-glow .ball-3 {
+    background: #db61a2;
+    width: 250px;
+    height: 250px;
+    top: 40%;
+    left: 40%;
+    filter: blur(70px);
+    animation-duration: 24s;
+}
+
+
+/* --- 8. THEME: MIDNIGHT SLATE - Sophisticated & Focused --- */
+.theme-midnight-slate {
+    --bg-primary: #1a1d24;      /* A deep, desaturated blue-gray */
+    --bg-secondary: #22262f;    /* A slightly lighter slate for surfaces */
+    --bg-tertiary: #13151a;      /* The darkest shade for contrast */
+    --bg-secondary-translucent: rgba(34, 38, 47, 0.7);
+    --border-color: #3a3f4b;      /* A subtle, soft border */
+    --text-primary: #d1d5db;      /* Off-white, easy on the eyes */
+    --text-secondary: #8a919e;    /* Softer gray for secondary text */
+    --accent-primary: #043650;      /* A rich, warm amber/gold for accents */
+    --accent-secondary: #64b3cd;    /* A slightly lighter gold for hover/secondary */
+    --accent-primary-translucent: rgba(245, 158, 11, 0.1);
+}
+
+/* --- Gradient Text Class Using Theme Accents --- */
+.theme-midnight-slate .gradient-text {
+    background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-fill-color: transparent;
+}
+
+
+/* --- Animated Background Balls for Midnight Slate Theme --- */
+.theme-midnight-slate #background-wrap .ball {
+    opacity: 0.1; /* Subtle glow effect */
+}
+
+/* Ball 1: The main warm gold accent */
+.theme-midnight-slate .ball-1 {
+    background: var(--accent-primary);
+    width: 350px;
+    height: 350px;
+    top: 15%;
+    left: 20%;
+    filter: blur(85px);
+    animation-duration: 30s;
+}
+
+/* Ball 2: A complementary deep teal */
+.theme-midnight-slate .ball-2 {
+    background: #0d9488; /* Deep Teal */
+    width: 400px;
+    height: 400px;
+    top: 55%;
+    left: 75%;
+    filter: blur(95px);
+    animation-duration: 35s;
+}
+
+/* Ball 3: A neutral, ambient glow */
+.theme-midnight-slate .ball-3 {
+    background: var(--text-secondary);
+    width: 500px;
+    height: 500px;
+    top: 40%;
+    left: 40%;
+    filter: blur(100px);
+    animation-duration: 25s;
+}
+
+
+/* --- 9. THEME: SKY (Light Blue) --- */
+.theme-insight {
+    --bg-primary: #fff5fe;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f0f6fc;
+    --bg-secondary-translucent: rgba(255, 255, 255, 0.7);
+    --border-color: #c9e2f5;
+    --text-primary: #5a3659;
+    --text-secondary: #a668ac;
+    --accent-primary: #ffb3e3;
+    --accent-secondary: #5d2d7e;
+    --accent-primary-translucent: rgba(9, 105, 218, 0.1);
+}
+.theme-sky #background-wrap {
+    background: linear-gradient(to bottom, #d6eaff, #f0f8ff);
+}

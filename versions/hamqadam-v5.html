@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نقشه راه بصری و جامع پروژه هم‌قدم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .section-card {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .backend-badge { background-color: rgba(16, 185, 129, 0.1); color: #a7f3d0; }
+        .frontend-badge { background-color: rgba(59, 130, 246, 0.1); color: #bfdbfe; }
+        .bot-badge { background-color: rgba(168, 85, 247, 0.1); color: #e9d5ff; }
+        .design-badge { background-color: rgba(244, 63, 94, 0.1); color: #fecdd3; }
+        .lead-badge { background-color: rgba(245, 158, 11, 0.1); color: #fef08a; }
+        
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1.5rem;
+        }
+        @media (min-width: 1024px) {
+            .kanban-board {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        .kanban-week {
+            background-color: #111827;
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+        .kanban-week-header {
+            text-align: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #374151;
+            margin-bottom: 1.5rem;
+        }
+        .kanban-week-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #d1d5db;
+        }
+        .kanban-week-header p {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        .kanban-card {
+            background: #1f2937;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-right: 4px solid;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .kanban-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .card-backend { border-color: #34d399; }
+        .card-frontend { border-color: #60a5fa; }
+        .card-bot { border-color: #c084fc; }
+        .card-design { border-color: #fb7185; }
+        .card-all { border-color: #facc15; }
+
+        .code-snippet {
+            background-color: #111827;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            direction: ltr;
+            text-align: left;
+            font-family: monospace;
+            color: #e5e7eb;
+            border: 1px solid #374151;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <header class="bg-gray-900/80 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-700 mb-12">
+        <div class="container mx-auto px-6 py-5">
+            <h1 class="text-3xl md:text-4xl font-bold text-white text-center">نقشه راه و برنامه اجرایی پروژه هم‌قدم</h1>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6">
+
+        <!-- 1. Our Mission -->
+        <section id="vision" class="section-card">
+            <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-rocket mr-3 text-indigo-400"></i>۱. ماموریت ما: خلق یک <span class="gradient-text mx-2 font-bold">اکوسیستم همکاری</span></h2>
+            <p class="text-lg text-gray-300 leading-relaxed">ما در حال ساخت «هم‌قدم» هستیم تا بستری برای جوشش ایده‌ها و شکل‌گیری تیم‌های موفق باشیم. هدف ما ایجاد یک فضای آنلاین است که در آن، همکاری برای رسیدن به اهداف مشترک، <strong class="text-cyan-400">ساده</strong>، <strong class="text-green-400">شفاف</strong> و <strong class="text-pink-400">لذت‌بخش</strong> باشد. **ماموریت ما در یک ماه آینده، ارائه یک نسخه اولیه و کاملاً کاربردی از این پلتفرم است.**</p>
+        </section>
+
+        <!-- 2. Team & Collaboration -->
+        <section id="team" class="section-card">
+            <h2 class="text-3xl font-bold mb-6 flex items-center"><i class="fas fa-users mr-3 text-teal-400"></i>۲. تیم ما و روش همکاری</h2>
+            <p class="text-gray-400 mb-6">موفقیت ما در گرو همکاری شفاف است. هر فرد در تیم، ضمن داشتن تخصص اصلی، در یک یا چند تیم کاری فعالیت می‌کند. این تیم‌ها به صورت نزدیک با هم در ارتباط هستند.</p>
+            
+            <h3 class="text-2xl font-bold mb-4">اعضای تیم و نقش‌ها</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">مهدی</h4>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <span class="role-badge lead-badge"><i class="fas fa-crown"></i>هماهنگ‌کننده فنی</span>
+                        <span class="role-badge backend-badge">توسعه‌دهنده بک‌اند</span>
+                    </div>
+                </div>
+                <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">امیر</h4>
+                    <div class="mt-2"><span class="role-badge backend-badge"><i class="fas fa-server"></i>توسعه‌دهنده بک‌اند</span></div>
+                </div>
+                 <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">محمدرضا</h4>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                         <span class="role-badge lead-badge"><i class="fas fa-crown"></i>هماهنگ‌کننده فرانت‌اند</span>
+                         <span class="role-badge frontend-badge">توسعه‌دهنده فرانت‌اند</span>
+                    </div>
+                </div>
+                 <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">ایمان</h4>
+                     <div class="mt-2 flex flex-wrap gap-2">
+                        <span class="role-badge design-badge"><i class="fas fa-pencil-ruler"></i>طراح محصول (UI/UX)</span>
+                        <span class="role-badge frontend-badge">توسعه‌دهنده فرانت‌اند</span>
+                    </div>
+                </div>
+                <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">علی</h4>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <span class="role-badge lead-badge"><i class="fas fa-crown"></i>هماهنگ‌کننده ربات</span>
+                        <span class="role-badge bot-badge">توسعه‌دهنده ربات</span>
+                    </div>
+                </div>
+                <div class="bg-gray-800 p-5 rounded-lg">
+                    <h4 class="font-bold text-xl">محمد</h4>
+                    <div class="mt-2"><span class="role-badge bot-badge"><i class="fab fa-telegram-plane"></i>توسعه‌دهنده ربات</span></div>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-bold mt-8 mb-4">ارتباط بین تیم‌ها چگونه است؟</h3>
+            <p class="text-gray-400 mb-4">برای پیاده‌سازی هر قابلیت، تیم‌ها باید با هم صحبت کنند. این جدول مشخص می‌کند چه کسانی باید با هم در ارتباط باشند:</p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-700/50">
+                        <tr>
+                            <th class="p-3">برای انجام...</th>
+                            <th class="p-3">چه تیم‌هایی باید هماهنگ باشند؟</th>
+                            <th class="p-3">مسئول هماهنگی</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-700">
+                            <td class="p-3">قابلیت‌های جدید (مثلاً لاگین کاربر)</td>
+                            <td class="p-3">بک‌اند، فرانت‌اند، ربات</td>
+                            <td class="p-3">مهدی</td>
+                        </tr>
+                        <tr class="border-b border-gray-700">
+                            <td class="p-3">طراحی ظاهر یک صفحه جدید</td>
+                            <td class="p-3">طراحی (ایمان) و فرانت‌اند (محمدرضا)</td>
+                            <td class="p-3">ایمان</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3">اتصال ربات به یک قابلیت جدید</td>
+                            <td class="p-3">بک‌اند (امیر) و ربات (علی)</td>
+                            <td class="p-3">علی</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- 3. Final Product Story -->
+        <section id="final-product" class="section-card">
+            <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-check-circle mr-3 text-pink-400"></i>۳. هدف نهایی فاز اول: یک داستان کاربر</h2>
+            <p class="text-lg text-gray-400 leading-relaxed">برای اینکه بدانیم به دنبال چه هستیم، سفر کاربر نهایی‌مان «سارا» را تصور کنیم:</p>
+            <ol class="list-decimal list-inside mt-4 space-y-3 text-gray-300">
+                <li>سارا از طریق ربات تلگرام با پروژه آشنا شده و دستور `/start` را می‌زند. ربات به او خوش‌آمد گفته و او را به صورت خودکار در سیستم ثبت‌نام می‌کند.</li>
+                <li>سارا در داشبورد وب‌سایت، اطلاعات پروفایل خود را کامل می‌کند.</li>
+                <li>او یک تیم جدید به نام «تیم گرافیک» می‌سازد و یک پست برای «پروژه طراحی لوگوی جدید» ایجاد می‌کند.</li>
+                <li>سارا دوستش «علی» را با آیدی تلگرام به تیم دعوت می‌کند.</li>
+                <li>علی بلافاصله یک نوتیفیکیشن در تلگرام دریافت می‌کند که شامل دو دکمه «قبول دعوت» و «رد دعوت» است. با کلیک روی «قبول»، او عضو تیم می‌شود.</li>
+                <li>سارا نوتیفیکیشنی مبنی بر پذیرش دعوت توسط علی دریافت می‌کند.</li>
+                <li>کاربر دیگری به نام «رضا» پست پروژه را می‌بیند و یک کامنت می‌نویسد: «ایده عالیه! موفق باشید». سارا و علی هر دو نوتیفیکیشن کامنت جدید را دریافت می‌کنند.</li>
+            </ol>
+             <p class="mt-6 text-lg text-gray-300 leading-relaxed">تمام وظایف برنامه کاری زیر، برای تحقق این داستان طراحی شده‌اند.</p>
+        </section>
+
+        <!-- 4. Visual Task Board -->
+        <section id="task-board" class="section-card">
+            <h2 class="text-3xl font-bold mb-2 flex items-center"><i class="fas fa-tasks mr-3 text-blue-400"></i>۴. برنامه اجرایی ۱ ماهه</h2>
+            <p class="text-gray-400 mb-8">این بورد، نقشه راه ما برای رسیدن به نسخه اول است. هر ستون یک هفته کاری را نشان می‌دهد.</p>
+            <div class="kanban-board">
+                <!-- Week 1 -->
+                <div class="kanban-week">
+                    <div class="kanban-week-header">
+                        <h3>هفته اول</h3>
+                        <p>هدف: زیرساخت و ورود کامل</p>
+                    </div>
+                    <div class="kanban-card card-backend">
+                        <p class="font-bold">تکمیل API ورود و ثبت‌نام</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> امیر</span><i class="fas fa-play-circle status-doing"></i></div>
+                    </div>
+                    <div class="kanban-card card-design">
+                        <p class="font-bold">طراحی صفحات ورود و داشبورد</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> ایمان</span><i class="fas fa-check-circle status-done"></i></div>
+                    </div>
+                    <div class="kanban-card card-frontend">
+                        <p class="font-bold">ساخت صفحات ورود و اتصال به API</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> محمدرضا</span><i class="fas fa-play-circle status-doing"></i></div>
+                    </div>
+                     <div class="kanban-card card-bot">
+                        <p class="font-bold">اتصال ربات به API لاگین</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> علی، محمد</span><i class="fas fa-play-circle status-doing"></i></div>
+                    </div>
+                </div>
+                <!-- Week 2 -->
+                <div class="kanban-week">
+                    <div class="kanban-week-header">
+                        <h3>هفته دوم</h3>
+                        <p>هدف: خلق محتوا و تیم</p>
+                    </div>
+                     <div class="kanban-card card-backend">
+                        <p class="font-bold">APIهای ساخت Team و Post</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> امیر، مهدی</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                    <div class="kanban-card card-frontend">
+                        <p class="font-bold">داشبورد با لیست تیم و پست</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> محمدرضا</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                     <div class="kanban-card card-design">
+                        <p class="font-bold">طراحی و ساخت فرم ایجاد پست</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> ایمان</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                    <div class="kanban-card card-bot">
+                        <p class="font-bold">دستورات ربات برای ساخت تیم و پست</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> محمد</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                </div>
+                <!-- Week 3 -->
+                <div class="kanban-week">
+                    <div class="kanban-week-header">
+                        <h3>هفته سوم</h3>
+                        <p>هدف: فعال‌سازی تعاملات</p>
+                    </div>
+                     <div class="kanban-card card-backend">
+                        <p class="font-bold">API دعوت به تیم</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> امیر</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                     <div class="kanban-card card-backend">
+                        <p class="font-bold">API کامنت و نوتیفیکیشن</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> مهدی</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                     <div class="kanban-card card-frontend">
+                        <p class="font-bold">UI بخش نوتیفیکیشن و کامنت</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> محمدرضا، ایمان</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                    <div class="kanban-card card-bot">
+                        <p class="font-bold">ارسال نوتیفیکیشن‌ها در ربات</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> علی</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                </div>
+                <!-- Week 4 -->
+                <div class="kanban-week">
+                     <div class="kanban-week-header">
+                        <h3>هفته چهارم</h3>
+                        <p>هدف: تست و استقرار</p>
+                    </div>
+                    <div class="kanban-card card-all">
+                        <p class="font-bold">تست کامل و یکپارچه سیستم</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-users mr-1"></i> همه</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                    <div class="kanban-card card-backend">
+                        <p class="font-bold">آماده‌سازی سرور و استقرار</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> مهدی</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                    <div class="kanban-card card-frontend">
+                        <p class="font-bold">رفع باگ‌ها و بهبود نهایی UI</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-user mr-1"></i> محمدرضا، ایمان</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                     <div class="kanban-card card-all">
+                        <p class="font-bold">ارائه داخلی نسخه اول</p>
+                        <div class="flex justify-between items-center mt-2 text-sm text-gray-400"><span><i class="fas fa-users mr-1"></i> همه</span><i class="far fa-circle status-todo"></i></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 5. System Architecture & Standards -->
+        <section id="architecture" class="section-card">
+            <h2 class="text-3xl font-bold mb-6 flex items-center"><i class="fas fa-book mr-3 text-yellow-400"></i>۵. مستندات فنی (برای مراجعه)</h2>
+             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Architecture -->
+                <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold text-cyan-400 mb-2">معماری کلی</h3>
+                    <p class="text-gray-400">سیستم سه بخش اصلی دارد: هسته مرکزی (Backend)، وب‌سایت (Frontend) و ربات تلگرام. تمام منطق در بک‌اند متمرکز است.</p>
+                </div>
+                 <!-- API Standards -->
+                <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold text-green-400 mb-2">استاندارد API</h3>
+                    <p class="text-gray-400">تمام ارتباطات بین تیم‌ها از طریق RESTful API با ساختار JSON مشخص و استاندارد انجام می‌شود.</p>
+                </div>
+                <!-- Git Workflow -->
+                <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700">
+                    <h3 class="text-xl font-bold text-pink-400 mb-2">گردش کار Git</h3>
+                    <p class="text-gray-400">از مدل GitFlow استفاده می‌کنیم. کدهای جدید در `feature branch` توسعه یافته و به `develop` مرج می‌شوند.</p>
+                </div>
+             </div>
+             <div class="mt-8">
+                <h3 class="text-2xl font-bold mt-8 mb-4">جزئیات استاندارد API</h3>
+                <ul class="list-disc list-inside space-y-3 text-gray-300">
+                    <li><strong>ساختار Endpoint:</strong> ` /api/v1/{resource} ` (مثال: ` /api/v1/teams/{teamId}/members `)</li>
+                    <li><strong>پاسخ موفق (Success):</strong>
+                        <div class="code-snippet mt-2">
+                            <pre><code>{ "status": "success", "data": { ... } }</code></pre>
+                        </div>
+                    </li>
+                    <li><strong>پاسخ خطا (Error):</strong>
+                        <div class="code-snippet mt-2">
+                            <pre><code>{ "status": "error", "message": "...", "errorCode": "..." }</code></pre>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8 mt-4 border-t border-gray-800">
+        <p class="text-gray-500">این سند، نقشه راه مشترک ماست. با همکاری و تمرکز، به اهدافمان خواهیم رسید. موفق باشید!</p>
+    </footer>
+
+</body>
+</html>
+

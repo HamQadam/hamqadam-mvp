@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد - هم‌قدم</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/themes.css">
+</head>
+<body class="dark lang-fa">
+<div id="background-wrap"></div>
+
+<div id="main-app" class="flex h-screen">
+    <aside id="sidebar" class="w-64 sidebar p-4 flex-shrink-0 flex flex-col z-50 fixed md:relative -translate-x-full md:translate-x-0 h-full border-e">
+        <div class="text-center mb-10 p-4">
+            <i id="project-icon" class="fas fa-rocket text-4xl text-violet-400"></i>
+            <h1 id="project-title" class="text-2xl font-bold mt-2"></h1>
+        </div>
+        <nav id="sidebar-nav" class="flex-grow space-y-2">
+            <a class="sidebar-link active" data-view="proposal"><i class="fas fa-file-alt fa-fw"></i><span data-translate="view_proposal"></span></a>
+            <a class="sidebar-link" data-view="team"><i class="fas fa-users fa-fw"></i><span data-translate="view_team"></span></a>
+            <a class="sidebar-link" data-view="timeline"><i class="fas fa-stream fa-fw"></i><span data-translate="view_timeline"></span></a>
+            <a class="sidebar-link" data-view="board"><i class="fas fa-th-large fa-fw"></i><span data-translate="view_board"></span></a>
+            <a class="sidebar-link" data-view="analysis"><i class="fas fa-chart-line fa-fw"></i><span data-translate="view_analysis"></span></a>
+            <a class="sidebar-link" data-view="join"><i class="fas fa-user-plus fa-fw"></i><span data-translate="view_join"></span></a>
+            <a class="sidebar-link" data-view="docs"><i class="fas fa-book fa-fw"></i><span data-translate="view_docs"></span></a>
+        </nav>
+        <div class="mt-auto pt-4 border-t border-color-soft">
+            <div class="flex justify-around items-center">
+                <button id="theme-toggle" class="text-xl p-2 text-secondary hover:text-primary"><i class="fas fa-sun"></i></button>
+                <button id="lang-toggle" class="font-bold text-lg p-2 text-secondary hover:text-primary">EN</button>
+            </div>
+            <button id="logout-btn" class="w-full mt-4 secondary-btn py-2 text-sm"><span data-translate="logout"></span> <i class="fas fa-sign-out-alt"></i></button>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+        <header class="md:hidden p-4 bg-secondary/80 backdrop-blur-sm sticky top-0 z-40 flex justify-between items-center border-b border-color">
+            <h1 id="mobile-header-title" class="text-lg font-bold"></h1>
+            <button id="menu-toggle" class="text-xl p-2"><i class="fas fa-bars"></i></button>
+        </header>
+        <main id="content-area" class="p-4 md:p-8 overflow-y-auto flex-1">
+            <!-- Views will be injected by app.js -->
+        </main>
+    </div>
+</div>
+
+<div id="modal-container"></div>
+<div id="overlay" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/theme.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

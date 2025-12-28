@@ -1,0 +1,63 @@
+{
+  "id": "bidar",
+  "name": "بیدار",
+  "owner_id": "admin",
+  "phases": [
+    {
+      "id": "p1",
+      "title_fa": "فاز ۱: محصول اولیه (MVP)",
+      "title_en": "Phase 1: Minimum Viable Product (MVP)",
+      "goal_fa": "ایجاد یک هسته پایدار با قابلیت‌های اصلی مانند مدیریت تسک، تیم و احراز هویت.",
+      "goal_en": "Create a stable core with essential features like task management, team, and authentication.",
+      "duration": 4,
+      "start_date": "2025-05-21",
+      "end_date": "2025-06-20",
+      "features": [
+        {
+          "description_fa": "احراز هویت کامل کاربران",
+          "description_en": "Full User Authentication"
+        },
+        {
+          "description_fa": "ساختار اولیه تیم و نقش‌ها",
+          "description_en": "Basic Team & Role Structure"
+        },
+        {
+          "description_fa": "بورد تسک‌ها با قابلیت درگ-دراپ",
+          "description_en": "Task Board with Drag-n-Drop"
+        }
+      ],
+      "scenarios": [
+        {
+          "description_fa": "کاربر با اکانت دمو وارد می‌شود",
+          "description_en": "User logs in with demo account"
+        },
+        {
+          "description_fa": "کاربر تسکی را از 'todo' به 'doing' منتقل می‌کند",
+          "description_en": "User moves a task from 'todo' to 'doing'"
+        }
+      ],
+      "weeks": [
+        {
+          "week_num": 1,
+          "description_fa": "راه‌اندازی پروژه و زیرساخت",
+          "description_en": "Project and infra setup"
+        },
+        {
+          "week_num": 2,
+          "description_fa": "توسعه ماژول احراز هویت",
+          "description_en": "Auth module development"
+        },
+        {
+          "week_num": 3,
+          "description_fa": "پیاده‌سازی بورد تسک‌ها",
+          "description_en": "Task board implementation"
+        },
+        {
+          "week_num": 4,
+          "description_fa": "تست و آماده‌سازی نسخه اولیه",
+          "description_en": "Testing and preparing MVP"
+        }
+      ]
+    }
+  ]
+}

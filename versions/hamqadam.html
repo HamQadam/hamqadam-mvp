@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نقشه راه و برنامه جامع پروژه هم‌قدم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .section-card {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        .section-card:hover {
+            box-shadow: 0 0 25px rgba(79, 70, 229, 0.2);
+            border-color: #4f46e5;
+        }
+        .task-board th, .task-board td {
+            padding: 1rem 0.75rem;
+            text-align: right;
+            border-bottom: 1px solid #374151;
+        }
+        .task-board thead th {
+            font-weight: 700;
+            color: #d1d5db;
+            background-color: #374151;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .backend-badge { background-color: #166534; color: #a7f3d0; }
+        .frontend-badge { background-color: #1e40af; color: #bfdbfe; }
+        .bot-badge { background-color: #581c87; color: #e9d5ff; }
+        .uiux-badge { background-color: #831843; color: #fecdd3; }
+        .lead-badge { background-color: #b91c1c; color: #fecaca; }
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 2px solid #374151;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: -2.7rem;
+            top: 0;
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            background-color: #4f46e5;
+            border: 3px solid #111827;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <header class="bg-gray-900/80 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-700 mb-8">
+        <div class="container mx-auto px-6 py-5">
+            <h1 class="text-3xl md:text-4xl font-bold text-white text-center">برنامه جامع توسعه سیستم هم‌قدم</h1>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6">
+
+        <!-- 1. Vision and Strategy -->
+        <section id="vision" class="section-card">
+            <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-bullseye-arrow mr-3 text-indigo-400"></i>۱. چشم‌انداز و استراتژی کلی</h2>
+            <p class="text-lg text-gray-400 leading-relaxed">هدف اصلی، ساخت یک پلتفرم جامع برای همکاری، شبکه‌سازی و توسعه پروژه‌هاست. ما با یک رویکرد فازبندی شده، ابتدا یک محصول اولیه قابل استفاده (MVP) را در یک ماه می‌سازیم و سپس به تدریج آن را به یک سیستم کامل و هوشمند تبدیل می‌کنیم. تمرکز اصلی بر <strong class="text-indigo-300">ارزش‌آفرینی سریع</strong>، <strong class="text-indigo-300">تجربه کاربری روان</strong> و <strong class="text-indigo-300">معماری مقیاس‌پذیر</strong> است.</p>
+        </section>
+
+        <!-- 2. Team and Roles -->
+        <section id="team" class="section-card">
+            <h2 class="text-3xl font-bold mb-6 flex items-center"><i class="fas fa-users mr-3 text-green-400"></i>۲. معرفی تیم و نقش‌ها</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Mehdi -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="font-bold text-xl">مهدی</h3>
+                    <div class="mt-2 space-x-2 space-x-reverse">
+                        <span class="role-badge lead-badge">Team & Backend Lead</span>
+                        <span class="role-badge backend-badge">Spring</span>
+                        <span class="role-badge bot-badge">Python</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">مسئول معماری بک‌اند، مدیریت تیم و هماهنگی بین بخش‌ها. همچنین در توسعه پایتون و فرانت‌اند مشارکت می‌کند.</p>
+                </div>
+                <!-- Amir -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="font-bold text-xl">امیر</h3>
+                    <div class="mt-2"><span class="role-badge backend-badge">Backend Developer</span></div>
+                    <p class="text-sm text-gray-400 mt-2">توسعه‌دهنده اصلی بک‌اند، مسئول پیاده‌سازی APIها و منطق تجاری.</p>
+                </div>
+                <!-- Mohammad Reza -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="font-bold text-xl">محمدرضا</h3>
+                    <div class="mt-2 space-x-2 space-x-reverse">
+                        <span class="role-badge lead-badge">Frontend Lead</span>
+                        <span class="role-badge frontend-badge">Next.js</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">مسئول معماری و توسعه فرانت‌اند، مدیریت کامپوننت‌ها و اتصال به API.</p>
+                </div>
+                <!-- Iman -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="font-bold text-xl">ایمان</h3>
+                    <div class="mt-2 space-x-2 space-x-reverse">
+                        <span class="role-badge uiux-badge">UI/UX & Frontend</span>
+                        <span class="role-badge frontend-badge">Next.js</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">مسئول طراحی رابط و تجربه کاربری، و پیاده‌سازی کامپوننت‌های بصری در Next.js.</p>
+                </div>
+                <!-- Ali -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="font-bold text-xl">علی</h3>
+                    <div class="mt-2 space-x-2 space-x-reverse">
+                        <span class="role-badge lead-badge">Bot Lead</span>
+                        <span class="role-badge bot-badge">Python</span>
+                    </div>
+                    <p class="text-sm text-gray-400 mt-2">مسئول معماری و توسعه ربات تلگرام، مدیریت فلوهای مکالمه.</p>
+                </div>
+                <!-- Mohammad -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="font-bold text-xl">محمد</h3>
+                    <div class="mt-2"><span class="role-badge bot-badge">Bot Developer</span></div>
+                    <p class="text-sm text-gray-400 mt-2">توسعه‌دهنده اصلی ربات، مسئول پیاده‌سازی دستورات و اتصال به API.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Development Phases Roadmap -->
+        <section id="roadmap" class="section-card">
+            <h2 class="text-3xl font-bold mb-6 flex items-center"><i class="fas fa-road mr-3 text-yellow-400"></i>۳. نقشه راه و فازهای توسعه</h2>
+            <div class="timeline">
+                <!-- Phase 1 -->
+                <div class="timeline-item mb-10 relative">
+                    <h3 class="text-2xl font-bold text-indigo-400">فاز ۱: محصول اولیه قابل استفاده (MVP)</h3>
+                    <p class="font-semibold text-gray-400">زمان‌بندی: ۱ ماه (شروع از امروز)</p>
+                    <p class="mt-2 text-gray-300"><strong>هدف:</strong> ساخت و استقرار یک نسخه اولیه و کارا که کاربران بتوانند با آن ثبت‌نام کرده، تیم بسازند، و پست (ایده/پروپوزال) ایجاد کنند. تمرکز کامل بر روی هسته اصلی سیستم است.</p>
+                    <ul class="list-disc list-inside mt-3 space-y-1 text-gray-400">
+                        <li>احراز هویت کاربران (ایمیل و تلگرام)</li>
+                        <li>مدیریت پروفایل کاربری</li>
+                        <li>ایجاد و مدیریت تیم‌ها (پایه)</li>
+                        <li>ایجاد، مشاهده و لیست کردن پست‌ها</li>
+                        <li>ربات تلگرام برای تعاملات اصلی</li>
+                    </ul>
+                </div>
+                <!-- Phase 2 -->
+                <div class="timeline-item mb-10 relative">
+                    <h3 class="text-2xl font-bold text-indigo-400">فاز ۲: توسعه ویژگی‌های اصلی</h3>
+                    <p class="font-semibold text-gray-400">زمان‌بندی: ۲-۳ ماه (پس از فاز ۱)</p>
+                    <p class="mt-2 text-gray-300"><strong>هدف:</strong> تکمیل ویژگی‌های اصلی پلتفرم و غنی‌سازی تعاملات کاربری.</p>
+                    <ul class="list-disc list-inside mt-3 space-y-1 text-gray-400">
+                        <li>سیستم مدیریت پروژه و وظایف (Project & Task)</li>
+                        <li>سیستم روتین‌ها (Routines)</li>
+                        <li>سیستم کامنت‌گذاری و نوتیفیکیشن پیشرفته</li>
+                        <li>صفحات عمومی و وبلاگ برای محتوا</li>
+                        <li>تکمیل پنل ادمین</li>
+                    </ul>
+                </div>
+                <!-- Phase 3 -->
+                <div class="timeline-item relative">
+                    <h3 class="text-2xl font-bold text-indigo-400">فاز ۳: جامعه‌سازی و هوشمندی</h3>
+                    <p class="font-semibold text-gray-400">زمان‌بندی: بلند مدت (پس از فاز ۲)</p>
+                    <p class="mt-2 text-gray-300"><strong>هدف:</strong> تبدیل پلتفرم به یک اکوسیستم پویا و هوشمند.</p>
+                    <ul class="list-disc list-inside mt-3 space-y-1 text-gray-400">
+                        <li>سیستم جستجوی پیشرفته و پیشنهاددهنده</li>
+                        <li>گیمیفیکیشن و سیستم امتیازدهی</li>
+                        <li>داشبوردهای تحلیلی برای تیم‌ها و پروژه‌ها</li>
+                        <li>یکپارچه‌سازی با ابزارهای دیگر (مثل گیت‌هاب)</li>
+                        <li>اپلیکیشن موبایل</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. MVP Task Board (1 Month) -->
+        <section id="task-board" class="section-card">
+            <h2 class="text-3xl font-bold mb-6 flex items-center"><i class="fas fa-tasks mr-3 text-blue-400"></i>۴. بورد تسک‌های MVP (برنامه ۱ ماهه)</h2>
+            <p class="text-lg text-gray-400 mb-6">این برنامه به چهار اسپرینت یک هفته‌ای تقسیم شده است. هدف، داشتن یک سیستم قابل استقرار در پایان هر هفته است.</p>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm task-board">
+                    <!-- Week 1 -->
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th colspan="4" class="text-lg text-center rounded-t-lg">هفته اول: زیرساخت، مدل‌ها و API احراز هویت</th>
+                        </tr>
+                        <tr>
+                            <th>تسک</th>
+                            <th>تیم</th>
+                            <th>مسئول</th>
+                            <th>وضعیت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>راه‌اندازی پروژه Spring Boot و تنظیمات اولیه</td>
+                            <td><span class="role-badge backend-badge">Backend</span></td>
+                            <td>مهدی، امیر</td>
+                            <td><i class="fas fa-hourglass-start text-yellow-400"></i> در حال انجام</td>
+                        </tr>
+                        <tr>
+                            <td>طراحی Schema دیتابیس MongoDB برای User, Team, Post</td>
+                            <td><span class="role-badge backend-badge">Backend</span></td>
+                            <td>مهدی</td>
+                            <td><i class="fas fa-check-circle text-green-400"></i> انجام شده</td>
+                        </tr>
+                        <tr>
+                            <td>پیاده‌سازی APIهای ثبت‌نام، ورود و اعتبارسنجی توکن (JWT)</td>
+                            <td><span class="role-badge backend-badge">Backend</span></td>
+                            <td>امیر</td>
+                            <td><i class="fas fa-hourglass-start text-yellow-400"></i> در حال انجام</td>
+                        </tr>
+                        <tr>
+                            <td>راه‌اندازی پروژه Next.js و پیاده‌سازی ساختار اولیه</td>
+                            <td><span class="role-badge frontend-badge">Frontend</span></td>
+                            <td>محمدرضا</td>
+                             <td><i class="fas fa-check-circle text-green-400"></i> انجام شده</td>
+                        </tr>
+                         <tr>
+                            <td>طراحی وایرفریم‌ها و UI Kit اولیه در Figma</td>
+                            <td><span class="role-badge uiux-badge">UI/UX</span></td>
+                            <td>ایمان</td>
+                            <td><i class="fas fa-check-circle text-green-400"></i> انجام شده</td>
+                        </tr>
+                        <tr>
+                            <td>راه‌اندازی پروژه ربات تلگرام و دستور /start</td>
+                            <td><span class="role-badge bot-badge">Bot</span></td>
+                            <td>علی، محمد</td>
+                            <td><i class="fas fa-hourglass-start text-yellow-400"></i> در حال انجام</td>
+                        </tr>
+                    </tbody>
+
+                    <!-- Week 2 -->
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th colspan="4" class="text-lg text-center">هفته دوم: APIهای اصلی و رابط کاربری پایه</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>پیاده‌سازی CRUD API برای User Profile</td>
+                            <td><span class="role-badge backend-badge">Backend</span></td>
+                            <td>امیر</td>
+                             <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>پیاده‌سازی CRUD API برای Team و Post (پایه)</td>
+                            <td><span class="role-badge backend-badge">Backend</span></td>
+                            <td>مهدی</td>
+                             <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>ساخت صفحات ثبت‌نام، ورود و داشبورد اولیه</td>
+                            <td><span class="role-badge frontend-badge">Frontend</span></td>
+                            <td>محمدرضا</td>
+                             <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>پیاده‌سازی کامپوننت‌های فرم و دکمه‌ها بر اساس UI Kit</td>
+                             <td><span class="role-badge uiux-badge">UI/UX</span></td>
+                            <td>ایمان</td>
+                             <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>اتصال ربات به API احراز هویت و مدیریت session کاربر</td>
+                            <td><span class="role-badge bot-badge">Bot</span></td>
+                            <td>علی</td>
+                             <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                    </tbody>
+                    
+                    <!-- Week 3 -->
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th colspan="4" class="text-lg text-center">هفته سوم: یکپارچه‌سازی و ویژگی‌های اصلی</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>پیاده‌سازی APIهای مربوط به عضویت در تیم (دعوت، پذیرش)</td>
+                            <td><span class="role-badge backend-badge">Backend</span></td>
+                            <td>امیر، مهدی</td>
+                            <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>صفحه ایجاد/ویرایش پست و لیست پست‌ها در وب‌سایت</td>
+                            <td><span class="role-badge frontend-badge">Frontend</span></td>
+                            <td>محمدرضا</td>
+                             <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>پیاده‌سازی مودال‌ها و پاپ‌آپ‌ها برای تعاملات</td>
+                            <td><span class="role-badge uiux-badge">UI/UX</span></td>
+                            <td>ایمان</td>
+                            <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>پیاده‌سازی دستور `hq create post` در ربات</td>
+                            <td><span class="role-badge bot-badge">Bot</span></td>
+                            <td>محمد</td>
+                            <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                         <tr>
+                            <td>پیاده‌سازی دستورات `hq create team` و `hq invite`</td>
+                            <td><span class="role-badge bot-badge">Bot</span></td>
+                            <td>علی</td>
+                            <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                    </tbody>
+
+                     <!-- Week 4 -->
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th colspan="4" class="text-lg text-center rounded-b-lg">هفته چهارم: تست، استقرار و بازبینی نهایی</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                         <tr>
+                            <td>تست یکپارچگی End-to-End کل سیستم</td>
+                            <td><span class="role-badge backend-badge">Backend</span> <span class="role-badge frontend-badge">Frontend</span> <span class="role-badge bot-badge">Bot</span></td>
+                            <td>همه اعضا</td>
+                            <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>آماده‌سازی زیرساخت استقرار (Deployment) و CI/CD</td>
+                            <td><span class="role-badge backend-badge">Backend</span></td>
+                            <td>مهدی</td>
+                            <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                             <td>رفع باگ‌های گزارش شده و بهبودهای نهایی UI/UX</td>
+                             <td><span class="role-badge frontend-badge">Frontend</span> <span class="role-badge uiux-badge">UI/UX</span></td>
+                            <td>محمدرضا، ایمان</td>
+                            <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>نهایی‌سازی مدیریت خطا در ربات و پیام‌های راهنما</td>
+                             <td><span class="role-badge bot-badge">Bot</span></td>
+                            <td>علی، محمد</td>
+                            <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                        <tr>
+                            <td>استقرار نسخه MVP و ارائه داخلی</td>
+                            <td><span class="role-badge lead-badge">Team Lead</span></td>
+                            <td>مهدی</td>
+                            <td><i class="far fa-circle text-gray-400"></i> برای انجام</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-8 mt-4 border-t border-gray-800">
+        <p class="text-gray-500">این سند به عنوان نقشه راه پویا عمل کرده و در طول پروژه به‌روزرسانی خواهد شد.</p>
+    </footer>
+
+</body>
+</html>
+

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پروژه‌های ما</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/themes.css">
+    <link rel="stylesheet" href="assets/css/showcase.css">
+</head>
+<body class="theme-showcase">
+<div id="background-wrap"></div>
+<div class="showcase-container">
+    <header class="showcase-header">
+        <i class="fas fa-meteor fa-3x text-white"></i>
+        <h1 class="text-5xl font-black mt-4">با هم به سوی آینده قدم میزنیم</h1>
+        <p class="text-xl mt-2 text-gray-400">پروژه‌های نوآورانه ما را کشف کرده و به تیم‌های ما بپیوندید.</p>
+    </header>
+
+    <div id="projects-grid" class="projects-grid">
+        <!-- کارت‌های پروژه به صورت داینامیک اینجا قرار می‌گیرند -->
+    </div>
+
+    <div class="login-prompt">
+        <p class="py-1">
+            عضو تیم هستید؟
+            <a href="http://localhost:3000" class="font-bold hover:underline">وارد پنل مدیریت شوید</a>
+        </p>
+    </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+    // --- Logic specific to the showcase page ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const grid = document.getElementById('projects-grid');
+        if (!grid) return;
+
+        const projects = AppData.projects;
+        let cardsHtml = '';
+
+        for (const projectId in projects) {
+            const project = projects[projectId];
+            // Note: The accent color is dynamically set from the theme variables in CSS
+            cardsHtml += `
+                    <a href="project-proposal.html?id=${projectId}" class="project-card">
+                        <div class="card-border"></div>
+                        <div class="card-content">
+                            <img src="${project.logo}" alt="${project.name}" class="project-logo">
+                            <h3 class="project-name">${project.name}</h3>
+                            <p class="project-tagline">${project.tagline}</p>
+                        </div>
+                    </a>
+                `;
+        }
+
+        // "Add New Project" card
+        cardsHtml += `
+                <a href="new-project-form.html" class="project-card new-project-card">
+                     <div class="card-border"></div>
+                     <div class="card-content">
+                        <div class="plus-icon"><i class="fas fa-plus"></i></div>
+                        <h3 class="project-name">پروژه جدیدی ثبت کنید</h3>
+                        <p class="project-tagline">ایده خود را با ما به اشتراک بگذارید.</p>
+                    </div>
+                </a>
+            `;
+
+        grid.innerHTML = cardsHtml;
+    });
+</script>
+</body>
+</html>

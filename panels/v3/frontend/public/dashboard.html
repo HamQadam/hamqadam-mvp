@@ -1,0 +1,136 @@
+<!-- frontend/public/dashboard.html (NEW FILE) -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل مدیریت - هم‌قدم</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/themes.css">
+</head>
+<body class="theme-dark">
+<div id="background-wrap"></div>
+<div class="container mx-auto p-4 md:p-8">
+  <header id="dashboard-header" class="flex justify-between items-center mb-12">
+    <!-- Header content will be injected by JS -->
+  </header>
+
+  <main id="dashboard-content">
+    <!-- Loading State -->
+    <div id="loading-state" class="text-center">
+      <i class="fas fa-spinner fa-spin text-4xl text-accent-primary"></i>
+      <p class="mt-4">در حال بارگذاری اطلاعات...</p>
+    </div>
+
+    <!-- Main Content (hidden initially) -->
+    <div id="main-content" class="hidden space-y-12">
+      <!-- My Projects Section -->
+      <section id="my-projects-section"></section>
+
+      <!-- Admin Sections -->
+      <section id="admin-section" class="hidden space-y-12">
+        <div id="new-project-requests-section"></div>
+        <div id="join-requests-section"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    const token = localStorage.getItem('jwt');
+    if (!token) {
+      window.location.href = '/index.html'; // Redirect if not logged in
+      return;
+    }
+
+    const loadingEl = document.getElementById('loading-state');
+    const mainContentEl = document.getElementById('main-content');
+    const headerEl = document.getElementById('dashboard-header');
+
+    try {
+      const response = await fetch('/api/dashboard', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!response.ok) throw new Error('Authentication failed');
+
+      const data = await response.json();
+
+      // Render Header
+      headerEl.innerHTML = `
+            <div>
+                <h1 class="text-4xl font-black">سلام، ${data.user.username}</h1>
+                <p class="text-lg text-secondary">به پنل مدیریت خود خوش آمدید.</p>
+            </div>
+            <a href="#" id="logout-btn" class="secondary-btn">خروج <i class="fas fa-sign-out-alt me-2"></i></a>
+        `;
+      document.getElementById('logout-btn').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('jwt');
+        window.location.href = '/index.html';
+      });
+
+      // Render My Projects
+      const myProjectsContainer = document.getElementById('my-projects-section');
+      let projectsHtml = '<h2 class="text-3xl font-bold mb-6">پروژه‌های من</h2>';
+      if (data.projects.length > 0) {
+        projectsHtml += `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">`;
+        projectsHtml += data.projects.map(p => `
+                <a href="/project-panel.html?id=${p.id}" class="project-card ${p.theme}">
+                    <div class="card-border"></div>
+                    <div class="card-content">
+                        <img src="${p.logo_url || 'assets/images/default-logo.png'}" alt="${p.name}" class="project-logo">
+                        <h3 class="project-name">${p.name}</h3>
+                    </div>
+                </a>
+            `).join('');
+        projectsHtml += `</div>`;
+      } else {
+        projectsHtml += `<p class="text-secondary">شما هنوز عضو هیچ پروژه‌ای نیستید.</p>`;
+      }
+      myProjectsContainer.innerHTML = projectsHtml;
+
+      // Render Admin Sections if user is admin
+      if (data.user.role === 'admin') {
+        document.getElementById('admin-section').classList.remove('hidden');
+
+        // Render New Project Requests
+        const newProjectReqContainer = document.getElementById('new-project-requests-section');
+        let newProjectReqHtml = '<h2 class="text-3xl font-bold mb-6">درخواست‌های ثبت پروژه جدید</h2>';
+        if (data.newProjectRequests.length > 0) {
+          newProjectReqHtml += `<div class="section-card space-y-4">`;
+          newProjectReqHtml += data.newProjectRequests.map(req => `
+                    <div class="p-4 bg-tertiary rounded-lg flex justify-between items-center">
+                        <div>
+                            <p class="font-bold text-lg">${req.project_name}</p>
+                            <p class="text-sm text-secondary">${req.tagline}</p>
+                            <p class="text-xs text-accent-primary mt-1">تماس: ${req.contact_info}</p>
+                        </div>
+                        <button class="primary-btn" data-action="approve-project" data-id="${req.id}">تایید و ساخت</button>
+                    </div>
+                 `).join('');
+          newProjectReqHtml += `</div>`;
+        } else {
+          newProjectReqHtml += `<p class="text-secondary">درخواست جدیدی برای بررسی وجود ندارد.</p>`;
+        }
+        newProjectReqContainer.innerHTML = newProjectReqHtml;
+
+        // Render Join Requests
+        // ... (similar logic for join requests) ...
+      }
+
+      loadingEl.classList.add('hidden');
+      mainContentEl.classList.remove('hidden');
+
+    } catch (error) {
+      console.error(error);
+      localStorage.removeItem('jwt');
+      // window.location.href = '/index.html';
+    }
+  });
+</script>
+</body>
+</html>

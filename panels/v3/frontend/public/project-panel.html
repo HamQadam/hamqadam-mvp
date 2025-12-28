@@ -1,0 +1,126 @@
+<!-- frontend/public/project-panel.html (NEW FILE) -->
+<!-- این صفحه پنل مدیریت یک پروژه خاص است -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل پروژه</title>
+  <!-- ... (links and scripts similar to other pages) ... -->
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <script src="https://cdn.jsdelivr.net/npm/showdown/dist/showdown.min.js"></script>
+</head>
+<body>
+<div id="background-wrap"></div>
+<!-- A full dashboard UI would go here, with a sidebar for Proposal, Docs, Team, etc. -->
+<div class="container mx-auto p-8">
+  <h1 id="project-name-header" class="text-4xl font-bold mb-8"></h1>
+
+  <!-- Tab navigation for different pages (Proposal, Docs, etc.) -->
+  <div class="tabs mb-4 border-b border-border-color">
+    <button data-tab="proposal" class="tab-btn active">پروپوزال</button>
+    <button data-tab="docs" class="tab-btn">مستندات</button>
+  </div>
+
+  <!-- Content Editor Area -->
+  <div id="content-editor" class="space-y-6">
+    <div id="sections-container">
+      <!-- Dynamic sections will be rendered here for editing -->
+    </div>
+    <div id="add-section-controls">
+      <select id="section-type-select" class="input-field">
+        <option value="text">متن ساده (Markdown)</option>
+        <option value="image">تصویر</option>
+        <option value="diagram">دیاگرام (Mermaid)</option>
+      </select>
+      <button id="add-section-btn" class="primary-btn">افزودن سکشن جدید</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const projectId = urlParams.get('id');
+  const token = localStorage.getItem('jwt');
+  const converter = new showdown.Converter(); // For Markdown
+
+  // Renders an editable section
+  function renderEditableSection(section) {
+    let contentFields = '';
+    const content = section.content_fa ? JSON.parse(section.content_fa) : {};
+
+    switch(section.section_type) {
+      case 'text':
+        contentFields = `<textarea data-field="text" class="input-field w-full h-40">${content.text || ''}</textarea>`;
+        break;
+      case 'image':
+        contentFields = `<label>آدرس تصویر:</label><input type="text" data-field="url" value="${content.url || ''}" class="input-field w-full">`;
+        break;
+      case 'diagram':
+        contentFields = `<label>کد Mermaid:</label><textarea data-field="code" class="input-field w-full h-40 ltr-input">${content.code || ''}</textarea>`;
+        break;
+    }
+
+    return `
+            <div class="section-card editable-section" data-section-id="${section.id}">
+                <div class="flex justify-between items-center mb-4">
+                    <input type="text" data-field="title_fa" value="${section.title_fa}" class="input-field text-xl font-bold flex-grow">
+                    <div class="flex gap-2">
+                        <button data-action="save-section" class="primary-btn">ذخیره</button>
+                        <button data-action="delete-section" class="secondary-btn !text-red-500">حذف</button>
+                    </div>
+                </div>
+                ${contentFields}
+            </div>
+        `;
+  }
+
+  // Fetches and renders sections for the active tab
+  async function loadSections(pageType) {
+    // In a real app, you would fetch this from /api/projects/:id/dashboard
+    const tempSections = []; // Replace with actual API call
+    const container = document.getElementById('sections-container');
+    if (tempSections.length > 0) {
+      container.innerHTML = tempSections.map(renderEditableSection).join('');
+    } else {
+      container.innerHTML = '<p class="text-secondary">هنوز هیچ سکشنی برای این صفحه اضافه نشده است.</p>';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!token || !projectId) {
+      window.location.href = '/index.html';
+      return;
+    }
+
+    document.getElementById('project-name-header').textContent = `مدیریت پروژه: ${projectId}`;
+    loadSections('proposal'); // Load proposal sections by default
+
+    const addBtn = document.getElementById('add-section-btn');
+    addBtn.addEventListener('click', async () => {
+      const sectionType = document.getElementById('section-type-select').value;
+
+      try {
+        const response = await fetch(`/api/projects/${projectId}/sections`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`},
+          body: JSON.stringify({
+            page_type: 'proposal', // Get from active tab
+            section_type: sectionType,
+            title_fa: 'سکشن جدید',
+            content_fa: {}
+          })
+        });
+        if (!response.ok) throw new Error('Failed to add section');
+
+        loadSections('proposal'); // Reload sections
+      } catch(err) {
+        alert('خطا در افزودن سکشن');
+        console.error(err);
+      }
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مستندات - هم‌قدم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/themes.css">
+</head>
+<body class="lang-fa">
+<div id="background-wrap"></div>
+<div id="modal-container"></div>
+<div id="app-container" class="flex h-screen bg-transparent">
+    <aside id="sidebar-container" class="sidebar-wrapper"></aside>
+    <div class="flex-1 flex flex-col min-w-0">
+        <header id="header-container" class="header-wrapper"></header>
+        <main id="content-area" class="p-4 md:p-8 overflow-y-auto flex-1">
+            <h1 class="text-4xl font-bold mb-8">مستندات فنی سیستم</h1>
+
+            <!-- System Architecture -->
+            <div class="section-card">
+                <h2 class="text-2xl font-bold mb-4">معماری سیستم</h2>
+                <p class="text-secondary mb-4">سیستم هم‌قدم از یک معماری میکروسرویس سه لایه بهره می‌برد که شامل لایه نمایش (Client)، لایه منطق تجاری (Backend Services) و لایه داده (Database) است. این معماری به ما اجازه می‌دهد تا هر بخش را به صورت مستقل توسعه داده و مقیاس‌پذیر کنیم.</p>
+                <img src="https://placehold.co/800x400/0d1117/7d8590?text=System+Architecture+Diagram" alt="System Architecture Diagram" class="w-full rounded-lg mt-4">
+            </div>
+
+            <!-- Core Entities -->
+            <div class="section-card">
+                <h2 class="text-2xl font-bold mb-4">موجودیت‌های اصلی (Core Entities)</h2>
+                <ul class="list-disc list-inside space-y-3 text-secondary">
+                    <li><strong>User:</strong> نمایانگر یک کاربر در سیستم است. هر کاربر می‌تواند در چندین پروژه عضو باشد. شامل اطلاعات احراز هویت و پروفایل.</li>
+                    <li><strong>Project:</strong> موجودیت اصلی که تمام داده‌های دیگر حول آن شکل می‌گیرد. شامل پروپوزال، تیم، فازها و تسک‌ها.</li>
+                    <li><strong>TeamMember:</strong> یک نقش کاربری در یک پروژه خاص.</li>
+                    <li><strong>Phase:</strong> یک دوره زمانی مشخص در تایم‌لاین پروژه با اهداف و دستاوردهای معین.</li>
+                    <li><strong>Task:</strong> یک واحد کاری که به یک عضو تیم در یک فاز خاص اختصاص داده می‌شود.</li>
+                    <li><strong>JoinRequest:</strong> درخواستی که توسط یک کاربر برای عضویت در یک پروژه یا ثبت یک پروژه جدید ارسال می‌شود.</li>
+                </ul>
+            </div>
+
+            <!-- API Endpoints Placeholder -->
+            <div class="section-card">
+                <h2 class="text-2xl font-bold mb-4">نقاط پایانی کلیدی API (Placeholder)</h2>
+                <p class="text-secondary mb-4">مستندات کامل API از طریق Swagger قابل دسترسی است.</p>
+                <div class="space-y-2 font-mono text-sm">
+                    <p><span class="font-bold text-green-400">GET</span> /api/projects - دریافت لیست تمام پروژه‌ها</p>
+                    <p><span class="font-bold text-green-400">GET</span> /api/projects/{id} - دریافت اطلاعات یک پروژه خاص</p>
+                    <p><span class="font-bold text-blue-400">POST</span> /api/projects/{id}/tasks - ایجاد یک تسک جدید برای پروژه</p>
+                    <p><span class="font-bold text-yellow-400">PUT</span> /api/tasks/{taskId} - به‌روزرسانی یک تسک</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+</body>
+</html>

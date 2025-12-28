@@ -1,0 +1,20 @@
+[
+  {
+    "id": "admin",
+    "full_name": "admin",
+    "username": "admin",
+    "password": "admin.9847",
+    "role": "admin",
+    "avatar_url": "",
+    "bio": ""
+  },
+  {
+    "id": "mahdi",
+    "full_name": "mahdi",
+    "username": "mahdimq",
+    "password": "mahdimq.3878",
+    "role": "admin",
+    "avatar_url": "",
+    "bio": ""
+  }
+]

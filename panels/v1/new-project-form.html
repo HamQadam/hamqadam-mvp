@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ثبت درخواست</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/themes.css">
+</head>
+<body class="theme-light flex items-center justify-center min-h-screen p-4">
+<div id="background-wrap">
+    <div class="ball ball-1"></div>
+    <div class="ball ball-2"></div>
+</div>
+
+<div id="form-container" class="w-full max-w-2xl p-8 bg-secondary-translucent backdrop-blur-xl rounded-2xl shadow-2xl border border-border-color z-10">
+    <!-- Form content will be injected by JS -->
+</div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+
+<script>
+    const API_URL = 'http://localhost:3000';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const type = urlParams.get('type') || 'new_project';
+        const projectId = urlParams.get('project');
+
+        const container = document.getElementById('form-container');
+        let title, formHtml;
+        const projects = AppData.projects;
+
+        const project = projects[projectId];
+
+        // if (!project) {
+        //     document.body.innerHTML = '<h1 class="text-center text-2xl p-20">پروژه‌ای با این شناسه یافت نشد!</h1>';
+        //     return;
+        // }
+
+        // --- Apply Theme ---
+        if (project) {
+            App.settings.theme = project.theme;
+        } else {
+            App.settings.theme = 'theme-sky';
+        }
+        App.applyTheme();
+
+
+        const apiFetch = async (endpoint, options = {}) => {
+            const headers = { 'Content-Type': 'application/json', ...options.headers };
+            if (options.body instanceof FormData) delete headers['Content-Type'];
+
+            try {
+                const response = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ message: response.statusText }));
+                    const errorMessage = errorData.message || 'An unknown error occurred';
+                    // Don't alert here, let the caller handle it.
+                    throw new Error(errorMessage);
+                }
+                return response.status === 204 ? null : response.json();
+            } catch (error) {
+                console.error(`API Error on ${endpoint}:`, error);
+                // Let the caller handle alerting the user.
+                throw error;
+            }
+        };
+        const t = (key, dynamicData = null) => {
+            const data = dynamicData || appData?.content;
+            if (data) {
+                const langData = data['fa'] || {};
+                if (Object.prototype.hasOwnProperty.call(langData, key)) {
+                    let value = langData[key];
+                    try {
+                        const parsed = JSON.parse(value);
+                        return Array.isArray(parsed) ? parsed : value;
+                    } catch (e) {
+                        return value;
+                    }
+                }
+            }
+            const keys = key.split('.');
+            let result = AppData.translations['fa'];
+            for (const k of keys) {
+                if (result === undefined) return key;
+                result = result[k];
+            }
+            return result === undefined ? key : result;
+        }
+
+        document.body.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const button = form.querySelector('button[type="submit"]');
+            if(!button) return;
+
+            const originalButtonHTML = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            const formData = new FormData(form);
+
+            try {
+                if (form.id === 'project-request-form') {
+                    const data = Object.fromEntries(formData.entries());
+                    await apiFetch('/api/project-requests', { method: 'POST', body: JSON.stringify(data) });
+                    // alert(t('joinPage.requestSuccess'));
+                    form.reset();
+                    button.disabled = false;
+                    button.innerHTML = originalButtonHTML;
+                } else if (form.id === 'join-request-form') {
+                    const data = Object.fromEntries(formData.entries());
+                    await apiFetch('/api/join-requests', { method: 'POST', body: JSON.stringify(data) });
+                    // alert(t('joinPage.requestSuccess'));
+                    form.reset();
+                    button.disabled = false;
+                    button.innerHTML = originalButtonHTML;
+                }
+            } catch (error) {
+                alert(`Operation failed: ${error.message}`);
+                button.disabled = false;
+                button.innerHTML = originalButtonHTML;
+            }
+        });
+
+
+
+
+        if (type === 'join') {
+            title = `درخواست عضویت در پروژه ${project.name || ''}`;
+            formHtml = `
+                    <form id="join-request-form" class="space-y-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block mb-2">نام کامل شما</label>
+                                <input type="text" name="name" required class="input-field w-full p-3 bg-tertiary">
+                            </div>
+                            <input type="hidden" name="project" value="${project.name}">
+                            <div>
+                                <label class="block mb-2">اطلاعات تماس (ایمیل/تلگرام)</label>
+                                <input type="text" name="contact" required class="input-field w-full p-3 bg-tertiary">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block mb-2">مهارت‌های اصلی شما</label>
+                            <input type="text" name="skills" required class="input-field w-full p-3 bg-tertiary" placeholder="مثال: React, Node.js, UI/UX">
+                        </div>
+                        <div>
+                            <label class="block mb-2">چرا می‌خواهید به این پروژه بپیوندید؟</label>
+                            <textarea name="message" rows="4" class="input-field w-full p-3 bg-tertiary"></textarea>
+                        </div>
+                        <button data-action="submit" type="submit" class="w-full primary-btn text-lg">ارسال درخواست</button>
+                    </form>
+                `;
+        } else {
+            title = 'ثبت یک پروژه جدید';
+            formHtml = `
+                    <form id="project-request-form" class="space-y-6">
+                        <div>
+                            <label class="block mb-2">نام پروژه</label>
+                            <input type="text" name="name" required class="input-field w-full p-3 bg-tertiary">
+                        </div>
+                        <div>
+                            <label class="block mb-2">شعار یا توضیح یک خطی پروژه</label>
+                            <input type="text" name="title" required class="input-field w-full p-3 bg-tertiary">
+                        </div>
+                         <div>
+                            <label class="block mb-2">چشم‌انداز پروژه</label>
+                            <textarea name="vision" rows="3" required class="input-field w-full p-3 bg-tertiary"></textarea>
+                        </div>
+                        <div>
+                            <label class="block mb-2">اطلاعات تماس شما</label>
+                            <input type="text" name="contact" required class="input-field w-full p-3 bg-tertiary">
+                        </div>
+                        <button data-action="submit" type="submit" class="w-full primary-btn text-lg">ثبت پروژه برای بررسی</button>
+                    </form>
+                `;
+        }
+
+        container.innerHTML = `
+                <div class="text-center mb-6">
+                    <h1 class="text-3xl font-black">${title}</h1>
+                </div>
+                ${formHtml}
+                <div class="text-center text-sm text-secondary mt-6">
+                    <a href="index.html" class="hover:underline">بازگشت به صفحه اصلی</a>
+                </div>
+            `;
+
+        container.querySelector('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            container.innerHTML = `
+                    <div class="text-center p-8">
+                        <i class="fas fa-check-circle text-6xl text-green-500 mb-4"></i>
+                        <h2 class="text-3xl font-bold">درخواست شما با موفقیت ثبت شد!</h2>
+                        <p class="text-secondary mt-2">پس از بررسی، نتیجه از طریق اطلاعات تماس به شما اطلاع داده خواهد شد.</p>
+                        <a href="index.html" class="primary-btn mt-6 inline-block">بازگشت به صفحه اصلی</a>
+                    </div>
+                `;
+        });
+    });
+</script>
+</body>
+</html>

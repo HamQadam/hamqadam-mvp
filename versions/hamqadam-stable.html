@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<!-- Initial language and direction are set here, will be managed by JS -->
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پلتفرم مدیریت پروژه هم‌قدم</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for Analysis Page -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Styles -->
+  <style>
+    /*
+      ============================================
+      THEME & LAYOUT STYLES
+      ============================================
+      - Light/Dark theme variables
+      - RTL/LTR layout direction handling
+      - Core component styling
+    */
+    :root {
+      /* Dark Theme (Default) */
+      --bg-primary: #010409;
+      --bg-secondary: #0d1117;
+      --bg-tertiary: #161b22;
+      --border-color: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #848d97;
+      --accent-primary: #bf8bff;
+      --accent-secondary: #72f;
+      --ball-1-color: #58a6ff;
+      --ball-2-color: #db61a2;
+      --ball-3-color: #d2a8ff;
+      --font-family-fa: 'Vazirmatn', sans-serif;
+      --font-family-en: 'Inter', sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg-primary: #f6f8fa;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #fcfcfd;
+      --border-color: #d0d7de;
+      --text-primary: #1f2328;
+      --text-secondary: #57606a;
+      --accent-primary: #8250df;
+      --accent-secondary: #6e40c9;
+      --ball-1-color: #a5d6ff;
+      --ball-2-color: #f7b2dd;
+      --ball-3-color: #d8b4fe;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      scroll-behavior: smooth;
+      overflow-x: hidden; /* Prevent horizontal scroll */
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    html[dir="rtl"] body { font-family: var(--font-family-fa); }
+    html[dir="ltr"] body { font-family: var(--font-family-en); }
+
+    /* Animated Background */
+    #background-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+    .ball { position: absolute; border-radius: 100%; opacity: 0.15; filter: blur(80px); animation: move-ball 25s infinite alternate; transition: background-color 0.5s; }
+    html[data-theme="light"] .ball { opacity: 0.25; }
+    .ball-1 { background: var(--ball-1-color); width: 300px; height: 300px; top: 10%; left: 10%; }
+    .ball-2 { background: var(--ball-2-color); width: 400px; height: 400px; top: 60%; left: 70%; animation-duration: 30s; }
+    .ball-3 { background: var(--ball-3-color); width: 250px; height: 250px; top: 40%; left: 40%; animation-duration: 20s; }
+    @keyframes move-ball {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(100px, -100px) scale(1.2); }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      transition: transform 0.3s ease-in-out;
+      background-color: color-mix(in srgb, var(--bg-secondary) 70%, transparent);
+      border-color: var(--border-color);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    html[dir="ltr"] .sidebar { border-right: 1px solid var(--border-color); transform: translateX(-100%); }
+    html[dir="rtl"] .sidebar { border-left: 1px solid var(--border-color); transform: translateX(100%); }
+    html[dir="ltr"] .sidebar.open { transform: translateX(0); }
+    html[dir="rtl"] .sidebar.open { transform: translateX(0); }
+    .sidebar-link { display: flex; align-items: center; padding: 0.75rem 1rem; border-radius: 0.5rem; transition: all 0.2s; font-weight: 500; cursor: pointer; white-space: nowrap; border: 1px solid transparent; color: var(--text-secondary);}
+    .sidebar-link:hover { background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent); border-color: color-mix(in srgb, var(--accent-primary) 30%, transparent); color: var(--text-primary); transform: translateY(-2px); }
+    .sidebar-link.active { background-color: var(--accent-secondary); color: white; box-shadow: 0 0 15px color-mix(in srgb, var(--accent-secondary) 50%, transparent); }
+    .sidebar-brand-title { color: var(--text-primary); }
+
+
+    /* Core Components */
+    .section-card { background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 1.5rem; md:p-10; margin-bottom: 2rem; transition: background-color 0.3s, border-color 0.3s; }
+    html[dir="rtl"] .rtl-icon-fix { margin-left: 0.75rem; }
+    html[dir="ltr"] .rtl-icon-fix { margin-right: 0.75rem; }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 150; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; backdrop-filter: blur(5px); }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-content { background-color: var(--bg-secondary); padding: 2rem; border-radius: 1rem; width: 90%; max-width: 600px; transform: scale(0.95); transition: transform 0.3s ease; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.5);}
+    .modal-overlay.active .modal-content { transform: scale(1); }
+    .primary-btn { background-color: var(--accent-secondary); color: white; transition: all 0.2s; box-shadow: 0 0 15px color-mix(in srgb, var(--accent-secondary) 50%, transparent); border-radius: 0.5rem; }
+    .primary-btn:hover { background-color: var(--accent-primary); box-shadow: 0 0 25px color-mix(in srgb, var(--accent-primary) 80%, transparent); transform: translateY(-2px); }
+    .secondary-btn { background-color: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); transition: all 0.2s; border-radius: 0.5rem;}
+    .secondary-btn:hover { background-color: color-mix(in srgb, var(--bg-secondary) 80%, black); border-color: var(--accent-primary); }
+    .input-field { background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.75rem 1rem; color: var(--text-primary); transition: border-color 0.2s, box-shadow 0.2s; width: 100%;}
+    .input-field:focus { outline: none; border-color: var(--accent-secondary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-secondary) 30%, transparent); }
+    .gradient-text { background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* Kanban Board */
+    .kanban-column { background-color: color-mix(in srgb, var(--bg-primary) 50%, var(--bg-secondary)); border: 1px solid var(--border-color); }
+    .kanban-card { background: var(--bg-tertiary); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem; cursor: grab; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    html[dir="ltr"] .kanban-card { border-left: 4px solid; }
+    html[dir="rtl"] .kanban-card { border-right: 4px solid; }
+    .kanban-card:hover { transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    .kanban-card.dragging { opacity: 0.5; }
+    .card-backend { border-color: #34d399; } .card-frontend { border-color: #60a5fa; } .card-bot { border-color: #f472b6; } .card-design { border-color: #c084fc; }
+
+    /* Timeline Page */
+    .timeline-track { position: relative; display: flex; height: 20px; background-color: var(--bg-primary); border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); width: 100%; }
+    .timeline-progress-segment { height: 100%; transition: all 0.4s ease; cursor: pointer; position: relative; }
+    .timeline-progress-segment:hover { transform: scaleY(1.3); filter: brightness(1.3); }
+    .phase-p1 { background-color: #58a6ff; } .phase-p2 { background-color: #db61a2; } .phase-p3 { background-color: #d2a8ff; }
+    .phase-info-card { background: var(--bg-tertiary); }
+    .phase-info-card ul li { position: relative; }
+    html[dir="rtl"] .phase-info-card ul li { padding-right: 1.25rem; }
+    html[dir="ltr"] .phase-info-card ul li { padding-left: 1.25rem; }
+    html[dir="rtl"] .phase-info-card ul li::before { content: '✓'; position: absolute; right: 0; color: var(--accent-primary); }
+    html[dir="ltr"] .phase-info-card ul li::before { content: '✓'; position: absolute; left: 0; color: var(--accent-primary); }
+
+    /* Analysis Page */
+    .stat-card { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem; text-align: center; }
+    .stat-card .stat-value { font-size: 2.5rem; font-weight: 900; line-height: 1; color: var(--accent-primary); }
+    .stat-card .stat-label { font-size: 1rem; color: var(--text-secondary); margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+<div id="background-wrap">
+  <div class="ball ball-1"></div>
+  <div class="ball ball-2"></div>
+  <div class="ball ball-3"></div>
+</div>
+
+<!-- Login View -->
+<div id="view-login" class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md p-8 space-y-8 bg-[#161b22] rounded-2xl shadow-2xl border border-[#30363d]">
+    <div class="text-center">
+      <i class="fas fa-rocket text-5xl text-violet-400"></i>
+      <h1 class="text-4xl font-black text-white mt-4">هم‌قدم</h1>
+      <p class="text-gray-400 mt-2">پلتفرم مدیریت و توسعه پروژه شما</p>
+    </div>
+    <form id="login-form" class="space-y-6">
+      <input id="username" type="text" required value="demo" class="input-field w-full" placeholder="نام کاربری (demo)">
+      <input id="password" type="password" required value="1234" class="input-field w-full" placeholder="رمز عبور (1234)">
+      <button type="submit" class="w-full py-3 px-4 text-lg font-bold primary-btn rounded-lg">ورود به پلتفرم</button>
+    </form>
+  </div>
+</div>
+
+<!-- Main App View (Initially Hidden) -->
+<div id="main-app" class="hidden flex h-screen">
+  <aside id="sidebar" class="w-64 sidebar p-4 flex-shrink-0 flex flex-col fixed md:relative h-full top-0">
+    <div class="text-center mb-10 p-4">
+      <i class="fas fa-rocket text-4xl text-violet-400"></i>
+      <h1 class="text-2xl font-bold mt-2 sidebar-brand-title" data-lang-key="projectTitle"></h1>
+    </div>
+    <nav id="main-nav" class="flex-grow space-y-2">
+      <!-- Links are generated by JS -->
+    </nav>
+    <div class="mt-auto p-2">
+      <div class="flex items-center justify-center gap-4">
+        <button id="theme-toggle" class="text-xl text-gray-400 hover:text-white transition-colors"><i class="fas fa-sun"></i></button>
+        <button id="lang-toggle" class="text-lg text-gray-400 hover:text-white transition-colors font-bold">EN</button>
+      </div>
+      <div id="app-version" class="text-center text-xs text-gray-500 mt-4 p-2" data-lang-key="appVersion"></div>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="md:hidden p-4 bg-opacity-80 backdrop-blur-sm sticky top-0 z-50 flex justify-between items-center border-b" style="background-color: var(--bg-tertiary); border-color: var(--border-color);">
+      <h1 id="mobile-header-title" class="text-lg font-bold"></h1>
+      <button id="menu-toggle" class="text-xl p-2"><i class="fas fa-bars"></i></button>
+    </header>
+    <main id="content-area" class="p-4 md:p-8 overflow-y-auto flex-1">
+      <div id="view-proposal" class="view-container"></div>
+      <div id="view-team" class="view-container hidden"></div>
+      <div id="view-timeline" class="view-container hidden"></div>
+      <div id="view-board" class="view-container hidden"></div>
+      <div id="view-analysis" class="view-container hidden"></div>
+      <div id="view-join" class="view-container hidden"></div>
+      <div id="view-docs" class="view-container hidden"></div>
+    </main>
+  </div>
+</div>
+
+<div id="modal-container"></div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // =================================================
+    // STATE & DATA MANAGEMENT
+    // =================================================
+
+    // --- Global State ---
+    const state = {
+      lang: 'fa',
+      theme: 'dark',
+      currentView: 'proposal',
+    };
+
+    // --- Internationalization (i18n) Data ---
+    const i18n = {
+      fa: {
+        projectTitle: "پروژه هم‌قدم",
+        appVersion: "نسخه نهایی",
+        nav: { proposal: "پروپوزال محصول", team: "تیم پروژه", timeline: "تایم‌لاین و فازها", board: "بورد تسک‌ها", analysis: "تحلیل وضعیت", join: "درخواست عضویت", docs: "مستندات سیستم" },
+        proposal: { title: "پروپوزال محصول:", visionTitle: "چشم‌انداز", missionTitle: "ماموریت", joinTeamTitle: "به ما بپیوندید!", joinButton: "پیوستن به پروژه و تیم" },
+        team: { title: "مدیریت تیم پروژه", keyMembers: "اعضای کلیدی تیم", synergyMap: "نقشه هماهنگی تیم", roles: { lead: "رهبری", backend: "بک‌اند", frontend: "فرانت‌اند", bot: "ربات" } },
+        timeline: { title: "تایم‌لاین و فازهای پروژه", projectStart: "شروع پروژه:", projectEnd: "پایان پروژه:", mainGoal: "هدف اصلی", achievements: "دستاوردها", keyScenarios: "سناریوهای کلیدی", weeklySchedule: "زمان‌بندی و توضیحات هفتگی", week: "هفته" },
+        board: { title: "بورد تسک‌ها", activePhase: "فاز فعال:", newTask: "تسک جدید", todo: "برای انجام", doing: "در حال انجام", done: "انجام شده" },
+        analysis: { title: "تحلیل وضعیت پروژه", tasksByStatus: "تسک‌ها بر اساس وضعیت", tasksByTeam: "تسک‌ها بر اساس تیم", totalTasks: "کل تسک‌ها", completedTasks: "تکمیل شده", activeMembers: "اعضای فعال" },
+        join: { title: "فرم درخواست عضویت", fullName: "نام کامل", contactInfo: "اطلاعات تماس", skills: "مهارت‌های اصلی", skillsPlaceholder: "مثال: React, Figma", message: "پیام شما", submitRequest: "ارسال درخواست", requestSent: "درخواست شما با موفقیت ثبت شد!" },
+        modals: { addTaskTitle: "افزودن تسک جدید", editTaskTitle: "ویرایش تسک", taskTitleLabel: "عنوان تسک", assigneeLabel: "مسئول", teamLabel: "تیم", descriptionLabel: "توضیحات", statusLabel: "وضعیت", saveButton: "ذخیره", saveChangesButton: "ذخیره تغییرات" }
+      },
+      en: {
+        projectTitle: "Hamqadam Project",
+        appVersion: "Final Version",
+        nav: { proposal: "Product Proposal", team: "Project Team", timeline: "Timeline & Phases", board: "Task Board", analysis: "Status Analysis", join: "Join Request", docs: "System Docs" },
+        proposal: { title: "Product Proposal:", visionTitle: "Vision", missionTitle: "Mission", joinTeamTitle: "Join Us!", joinButton: "Join the Project & Team" },
+        team: { title: "Project Team Management", keyMembers: "Key Team Members", synergyMap: "Team Synergy Map", roles: { lead: "Leadership", backend: "Backend", frontend: "Frontend", bot: "Bot" } },
+        timeline: { title: "Timeline & Project Phases", projectStart: "Project Start:", projectEnd: "Project End:", mainGoal: "Main Goal", achievements: "Achievements", keyScenarios: "Key Scenarios", weeklySchedule: "Weekly Schedule & Descriptions", week: "Week" },
+        board: { title: "Task Board", activePhase: "Active Phase:", newTask: "New Task", todo: "To Do", doing: "In Progress", done: "Done" },
+        analysis: { title: "Project Status Analysis", tasksByStatus: "Tasks by Status", tasksByTeam: "Tasks by Team", totalTasks: "Total Tasks", completedTasks: "Completed", activeMembers: "Active Members" },
+        join: { title: "Join Request Form", fullName: "Full Name", contactInfo: "Contact Info", skills: "Core Skills", skillsPlaceholder: "e.g., React, Figma", message: "Your Message", submitRequest: "Submit Request", requestSent: "Your request has been submitted successfully!" },
+        modals: { addTaskTitle: "Add New Task", editTaskTitle: "Edit Task", taskTitleLabel: "Task Title", assigneeLabel: "Assignee", teamLabel: "Team", descriptionLabel: "Description", statusLabel: "Status", saveButton: "Save", saveChangesButton: "Save Changes" }
+      }
+    };
+
+    // --- Mock Database (Fully Bilingual) ---
+    const appData = {
+      settings: { activePhaseId: "p1", viewingPhaseId: "p1" },
+      proposal: {
+        vision: { fa: "هم‌قدم، بستری برای پرورش همکاری، تسهیل شکل‌گیری و پیشرفت کار تیمی، و فراهم آوردن محیطی برای ارائه، کشف و توسعه ایده‌ها، پروژه‌ها و محصولات است.", en: "Hamqadam is a platform to foster collaboration, facilitate the formation and progress of teamwork, and provide an environment for presenting, discovering, and developing ideas, projects, and products." },
+        mission: { fa: "هدف اصلی، ساخت یک پلتفرم آنلاین است که در آن افراد بتوانند تیم تشکیل دهند، پروژه‌ها را آغاز و مدیریت کنند، دانش خود را به اشتراک بگذارند و مسیر یادگیری و حرفه‌ای خود را پیش ببرند.", en: "The main goal is to build an online platform where people can form teams, start and manage projects, share their knowledge, and advance their learning and professional paths." },
+      },
+      phases: [
+        { id: "p1", title: {fa: "فاز ۱: محصول اولیه", en: "Phase 1: MVP"}, duration: 4, startDate: "۱ خرداد ۱۴۰۳", endDate: "۳۱ خرداد ۱۴۰۳", goal: {fa: "ایجاد یک هسته پایدار با قابلیت‌های اصلی.", en: "Create a stable core with key features."}, weeks: [{week: 1, desc: {fa: "معماری و تنظیمات", en: "Architecture & Setup"}}, {week: 2, desc: {fa: "احراز هویت", en: "Authentication"}}, {week: 3, desc: {fa: "ماژول تیم", en: "Team Module"}}, {week: 4, desc: {fa: "ربات اولیه", en: "Initial Bot"}}], features: {fa:["احراز هویت کامل", "مدیریت پروفایل", "ایجاد تیم"], en:["Full Authentication", "Profile Management", "Team Creation"]}, scenarios: {fa:["کاربر با ربات ثبت‌نام می‌کند.", "کاربر یک تیم می‌سازد."], en:["User signs up via bot.", "User creates a team."]} },
+        { id: "p2", title: {fa: "فاز ۲: تعامل", en: "Phase 2: Interaction"}, duration: 3, startDate: "۱ تیر ۱۴۰۳", endDate: "۲۱ تیر ۱۴۰۳", goal: {fa: "افزایش تعاملات و ابزارهای همکاری.", en: "Increase interactions and collaboration tools."}, weeks: [{week: 5, desc: {fa: "سیستم کامنت", en: "Comment System"}}, {week: 6, desc: {fa: "بورد تسک‌ها", en: "Task Board"}}, {week: 7, desc: {fa: "نوتیفیکیشن", en: "Notifications"}}], features: {fa:["سیستم کامنت", "مدیریت تسک"], en:["Comment System", "Task Management"]}, scenarios: {fa:["عضو کامنت می‌گذارد.", "مدیر تسک تعریف می‌کند."], en:["Member posts a comment.", "Manager defines a task."]} },
+        { id: "p3", title: {fa: "فاز ۳: جامعه‌سازی", en: "Phase 3: Community"}, duration: 2, startDate: "۲۲ تیر ۱۴۰۳", endDate: "۵ مرداد ۱۴۰۳", goal: {fa: "تبدیل پلتفرم به یک اکوسیستم پویا.", en: "Turn the platform into a dynamic ecosystem."}, weeks: [{week: 8, desc: {fa: "گیمیفیکیشن", en: "Gamification"}}, {week: 9, desc: {fa: "داشبورد تحلیلی", en: "Analytics Dashboard"}}], features: {fa:["جستجوی پیشرفته", "گیمیفیکیشن"], en:["Advanced Search", "Gamification"]}, scenarios: {fa:["کاربران را جستجو می‌کند.", "سیستم امتیازدهی فعال می‌شود."], en:["User searches for other users.", "Scoring system is activated."]} }
+      ],
+      tasks: [
+        { id: "t1", title: {fa: "پیاده‌سازی API احراز هویت", en:"Implement Auth API"}, assignee: "امیر", status: "done", team: "backend" },
+        { id: "t2", title: {fa: "طراحی UI Kit در Figma", en:"Design UI Kit in Figma"}, assignee: "ایمان", status: "done", team: "design" },
+        { id: "t3", title: {fa: "پیاده‌سازی صفحات ورود", en:"Implement Login Pages"}, assignee: "محمدرضا", status: "doing", team: "frontend" },
+        { id: "t4", title: {fa: "دستور /start در ربات", en:"/start command in Bot"}, assignee: "علی", status: "doing", team: "bot" },
+        { id: "t5", title: {fa: "CRUD API برای تیم", en:"CRUD API for Team"}, assignee: "امیر", status: "todo", team: "backend"},
+        { id: "t6", title: {fa: "دستور hq create team", en:"hq create team command"}, description: {fa: "ساخت تیم از طریق ربات", en:"Team creation via bot"}, assignee: "محمد", status: "todo", team: "bot" },
+      ],
+      team: [ { id: "m1", name: "مهدی", roles: [{title: {fa:"رهبر تیم", en:"Team Lead"}, tag: "lead"}, {title: {fa:"توسعه‌دهنده بک‌اند", en: "Backend Dev"}, tag: "backend"}] }, { id: "m2", name: "امیر", roles: [{title: {fa:"توسعه‌دهنده بک‌اند", en: "Backend Dev"}, tag: "backend"}] }, { id: "m3", name: "محمدرضا", roles: [{title: {fa:"رهبر فرانت‌اند", en: "Frontend Lead"}, tag: "lead"}, {title: {fa:"توسعه‌دهنده فرانت‌اند", en: "Frontend Dev"}, tag: "frontend"}]}, { id: "m4", name: "ایمان", roles: [{title: {fa:"طراح UI/UX", en: "UI/UX Designer"}, tag: "design"}] }, { id: "m5", name: "علی", roles: [{title: {fa:"رهبر تیم ربات", en: "Bot Team Lead"}, tag: "lead"}, {title: {fa:"توسعه‌دهنده ربات", en: "Bot Dev"}, tag: "bot"}] }, { id: "m6", name: "محمد", roles: [{title: {fa:"توسعه‌دهنده ربات", en: "Bot Dev"}, tag: "bot"}] } ],
+    };
+
+    // --- UTILITY FUNCTIONS ---
+    const T = (key) => key.split('.').reduce((o, i) => o && o[i] ? o[i] : key, i18n[state.lang]);
+    const randomAvatar = (name) => `https://placehold.co/64x64/${state.theme === 'dark' ? '161b22' : 'e3e8ee' }/${state.theme === 'dark' ? 'a371f7' : '6e40c9'}?text=${name.charAt(0)}`;
+
+    // =================================================
+    // DOM & UI MANAGEMENT
+    // =================================================
+
+    // --- Global Elements ---
+    const dom = {
+      loginView: document.getElementById('view-login'),
+      mainApp: document.getElementById('main-app'),
+      contentArea: document.getElementById('content-area'),
+      modalContainer: document.getElementById('modal-container'),
+      sidebar: document.getElementById('sidebar'),
+      menuToggle: document.getElementById('menu-toggle'),
+      mobileHeader: document.getElementById('mobile-header-title'),
+      themeToggle: document.getElementById('theme-toggle'),
+      langToggle: document.getElementById('lang-toggle'),
+      navContainer: document.getElementById('main-nav'),
+    };
+    let activeCharts = [];
+
+    // --- TEMPLATES (Fully Implemented) ---
+    const templates = {
+      proposal: (data, lang) => `
+            <h1 class="text-4xl font-black mb-8">${T('proposal.title')} <span class="gradient-text">${T('projectTitle')}</span></h1>
+            <div class="section-card">
+                <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-eye text-violet-400 rtl-icon-fix"></i>${T('proposal.visionTitle')}</h2>
+                <p class="text-lg text-gray-300 leading-relaxed">${data.proposal.vision[lang]}</p>
+            </div>
+            <div class="section-card">
+                <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-bullseye text-violet-400 rtl-icon-fix"></i>${T('proposal.missionTitle')}</h2>
+                <p class="text-lg text-gray-300 leading-relaxed">${data.proposal.mission[lang]}</p>
+            </div>
+            <div class="section-card text-center">
+                <h2 class="text-2xl font-bold mb-6">${T('proposal.joinTeamTitle')}</h2>
+                <button class="primary-btn py-3 px-8 text-lg font-bold" data-action="switch-view" data-view="join">${T('proposal.joinButton')}</button>
+            </div>`,
+      team: (data, lang) => `
+            <h1 class="text-4xl font-bold mb-8">${T('team.title')}</h1>
+            <div class="section-card">
+                <h2 class="text-2xl font-bold mb-6 text-center">${T('team.keyMembers')}</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                ${data.team.map(m => `
+                    <div class="p-4 text-center rounded-xl bg-gray-800/30">
+                        <img src="${randomAvatar(m.name)}" alt="${m.name}" class="w-20 h-20 rounded-full mx-auto mb-3 border-2 border-violet-400">
+                        <h4 class="font-bold text-xl">${m.name}</h4>
+                        <div class="mt-2 flex flex-wrap justify-center gap-1">${m.roles.map(r => `<span class="text-xs px-2 py-1 rounded-full bg-violet-500/20 text-violet-300">${r.title[lang]}</span>`).join('')}</div>
+                    </div>`).join('')}
+                </div>
+            </div>
+            <div class="section-card">
+                 <h2 class="text-3xl font-bold mb-8 text-center">${T('team.synergyMap')}</h2>
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    ${['lead', 'backend', 'frontend', 'bot'].map(roleKey => `
+                    <div class="p-4 rounded-lg bg-gray-800/30">
+                        <h3 class="font-bold text-lg mb-3 text-violet-400">${T('team.roles.' + roleKey)}</h3>
+                        <div class="space-y-2">
+                        ${data.team.filter(m => m.roles.some(r => r.tag === roleKey)).map(m => `
+                            <div class="flex items-center gap-3"><img src="${randomAvatar(m.name)}" class="w-8 h-8 rounded-full"><span class="font-medium">${m.name}</span></div>`).join('')}
+                        </div>
+                    </div>
+                    `).join('')}
+                 </div>
+            </div>`,
+      timeline: (data, lang) => {
+        const viewingPhase = data.phases.find(p => p.id === data.settings.viewingPhaseId);
+        const totalDuration = data.phases.reduce((sum, p) => sum + p.duration, 0);
+        return `
+            <h1 class="text-4xl font-bold mb-8">${T('timeline.title')}</h1>
+            <div class="section-card">
+                <div class="flex justify-between items-center text-xs text-gray-400 mb-2 px-1"><span>${T('timeline.projectStart')} ${data.phases[0].startDate}</span><span>${T('timeline.projectEnd')} ${data.phases[data.phases.length - 1].endDate}</span></div>
+                <div class="timeline-track">${data.phases.map(p => `<div class="timeline-progress-segment phase-${p.id}" style="width: ${(p.duration / totalDuration) * 100}%" data-action="view-phase" data-phase-id="${p.id}" title="${p.title[lang]}"></div>`).join('')}</div>
+                <div class="mt-8 pt-8 border-t border-gray-700/50">
+                    <h2 class="text-3xl font-black">${viewingPhase.title[lang]}</h2>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+                        <div class="phase-info-card p-4 rounded-lg border border-gray-700/50"><h3><i class="fas fa-bullseye text-violet-400 rtl-icon-fix"></i>${T('timeline.mainGoal')}</h3><p class="text-sm text-gray-400 mt-2">${viewingPhase.goal[lang]}</p></div>
+                        <div class="phase-info-card p-4 rounded-lg border border-gray-700/50"><h3><i class="fas fa-box-open text-violet-400 rtl-icon-fix"></i>${T('timeline.achievements')}</h3><ul class="text-sm text-gray-400 mt-2 space-y-1 list-inside">${viewingPhase.features[lang].map(f => `<li>${f}</li>`).join('')}</ul></div>
+                        <div class="phase-info-card p-4 rounded-lg border border-gray-700/50"><h3><i class="fas fa-tasks text-violet-400 rtl-icon-fix"></i>${T('timeline.keyScenarios')}</h3><ul class="text-sm text-gray-400 mt-2 space-y-1">${viewingPhase.scenarios[lang].map(s => `<li>${s}</li>`).join('')}</ul></div>
+                        <div class="phase-info-card p-4 rounded-lg border border-gray-700/50 lg:col-span-3">
+                            <h3><i class="fas fa-calendar-week text-violet-400 rtl-icon-fix"></i>${T('timeline.weeklySchedule')}</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                                ${viewingPhase.weeks.map(w => `<div class="bg-gray-800/40 p-3 rounded-lg"><p class="font-bold">${T('timeline.week')} ${w.week}</p><p class="text-sm text-gray-400">${w.desc[lang]}</p></div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`
+      },
+      board: (data, lang) => `
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold">${T('board.title')}</h1>
+                    <p class="text-gray-400 mt-2">${T('board.activePhase')} <span class="font-bold">${data.phases.find(p=>p.id===data.settings.activePhaseId).title[lang]}</span></p>
+                </div>
+                <button data-action="open-modal" data-modal="add-task" class="primary-btn font-bold py-2 px-4 flex items-center gap-2 w-full md:w-auto"><i class="fas fa-plus"></i>${T('board.newTask')}</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            ${['todo', 'doing', 'done'].map(status => `
+                <div class="kanban-column rounded-xl p-4" data-status="${status}">
+                    <h3 class="font-bold text-center mb-4 text-gray-400">${T('board.'+status)} (${data.tasks.filter(t => t.status === status).length})</h3>
+                    <div class="tasks-container min-h-[300px] space-y-4">
+                    ${data.tasks.filter(t => t.status === status).map(t => `
+                        <div class="kanban-card card-${t.team}" draggable="true" data-task-id="${t.id}" data-action="open-modal" data-modal="edit-task">
+                            <p class="font-bold">${t.title[lang]}</p>
+                            <span class="text-sm text-gray-400">${t.assignee}</span>
+                        </div>`).join('') || `<div class="text-center text-sm text-gray-600 pt-10">${T('board.empty')}</div>`}
+                    </div>
+                </div>`).join('')}
+            </div>`,
+      analysis: (data, lang) => `
+            <h1 class="text-4xl font-bold mb-8">${T('analysis.title')}</h1>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="stat-card"><div class="stat-value">${data.tasks.length}</div><div class="stat-label">${T('analysis.totalTasks')}</div></div>
+                <div class="stat-card"><div class="stat-value">${data.tasks.filter(t=>t.status==='done').length}</div><div class="stat-label">${T('analysis.completedTasks')}</div></div>
+                <div class="stat-card"><div class="stat-value">${data.team.length}</div><div class="stat-label">${T('analysis.activeMembers')}</div></div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <div class="lg:col-span-3 section-card"><h2 class="text-2xl font-bold mb-4 text-center">${T('analysis.tasksByTeam')}</h2><canvas id="tasks-by-team-chart"></canvas></div>
+                <div class="lg:col-span-2 section-card"><h2 class="text-2xl font-bold mb-4 text-center">${T('analysis.tasksByStatus')}</h2><canvas id="tasks-by-status-chart"></canvas></div>
+            </div>`,
+      join: (data, lang) => `
+            <h1 class="text-4xl font-bold mb-8">${T('join.title')}</h1>
+            <div class="section-card max-w-2xl mx-auto">
+                <form id="join-request-form" class="space-y-6">
+                    <div><label class="block mb-2 font-medium">${T('join.fullName')}</label><input type="text" name="name" required class="input-field"></div>
+                    <div><label class="block mb-2 font-medium">${T('join.contactInfo')}</label><input type="text" name="contact" required class="input-field"></div>
+                    <div><label class="block mb-2 font-medium">${T('join.skills')}</label><input type="text" name="skills" required class="input-field" placeholder="${T('join.skillsPlaceholder')}"></div>
+                    <div><label class="block mb-2 font-medium">${T('join.message')}</label><textarea name="message" rows="4" class="input-field"></textarea></div>
+                    <button type="submit" class="w-full primary-btn py-3 text-lg font-bold">${T('join.submitRequest')}</button>
+                </form>
+            </div>`,
+      docs: (data, lang) => `<div class="section-card">Docs page content would go here.</div>`,
+      addTaskModal: (data, lang) => `
+        <div class="modal-overlay active" data-action="close-modal-overlay">
+            <div class="modal-content"><h2 class="text-2xl font-bold mb-6">${T('modals.addTaskTitle')}</h2>
+                <form id="add-task-form" class="space-y-4">
+                    <div><label class="block mb-2 text-sm">${T('modals.taskTitleLabel')}</label><input type="text" name="title" required class="input-field"></div>
+                    <div><label class="block mb-2 text-sm">${T('modals.assigneeLabel')}</label><select name="assignee" class="input-field">${data.team.map(m => `<option>${m.name}</option>`).join('')}</select></div>
+                    <div><label class="block mb-2 text-sm">${T('modals.teamLabel')}</label><select name="team" class="input-field"><option value="backend">Backend</option><option value="frontend">Frontend</option><option value="bot">Bot</option><option value="design">Design</option></select></div>
+                    <button type="submit" class="w-full primary-btn py-2 mt-6">${T('modals.saveButton')}</button>
+                </form>
+            </div>
+        </div>`,
+      editTaskModal: (taskId, data, lang) => {
+        const task = data.tasks.find(t => t.id === taskId);
+        if (!task) return '';
+        return `
+        <div class="modal-overlay active" data-action="close-modal-overlay">
+            <div class="modal-content">
+                <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold">${T('modals.editTaskTitle')}</h2><button data-action="close-modal" class="text-2xl">&times;</button></div>
+                <form id="edit-task-form" data-task-id="${taskId}" class="space-y-4">
+                    <div><label class="block mb-2 text-sm">${T('modals.taskTitleLabel')}</label><input type="text" name="title" value="${task.title[lang]}" class="input-field"></div>
+                    <div><label class="block mb-2 text-sm">${T('modals.descriptionLabel')}</label><textarea name="description" rows="3" class="input-field">${(task.description && task.description[lang]) || ''}</textarea></div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="block mb-2 text-sm">${T('modals.assigneeLabel')}</label><select name="assignee" class="input-field">${data.team.map(m => `<option value="${m.name}" ${task.assignee === m.name ? 'selected' : ''}>${m.name}</option>`).join('')}</select></div>
+                        <div><label class="block mb-2 text-sm">${T('modals.statusLabel')}</label><select name="status" class="input-field"><option value="todo" ${task.status === 'todo' ? 'selected':''}>${T('board.todo')}</option><option value="doing" ${task.status === 'doing' ? 'selected':''}>${T('board.doing')}</option><option value="done" ${task.status === 'done' ? 'selected':''}>${T('board.done')}</option></select></div>
+                    </div>
+                    <button type="submit" class="w-full py-3 text-lg font-bold primary-btn rounded-lg mt-6">${T('modals.saveChangesButton')}</button>
+                </form>
+            </div>
+        </div>`;
+      },
+    };
+
+    // --- RENDER & UPDATE FUNCTIONS ---
+    function renderView(viewName) {
+      state.currentView = viewName;
+      const viewElement = document.getElementById(`view-${viewName}`);
+      if (!viewElement) return;
+
+      activeCharts.forEach(chart => chart.destroy());
+      activeCharts = [];
+
+      const template = templates[viewName];
+      if (template) {
+        viewElement.innerHTML = template(appData, state.lang);
+      }
+
+      updateUI();
+      if (viewName === 'analysis') renderAnalysisCharts();
+    };
+
+    function updateUI() {
+      dom.navContainer.innerHTML = Object.keys(T('nav')).map(key =>
+              `<a class="sidebar-link" data-action="switch-view" data-view="${key}"><i class="fas fa-home rtl-icon-fix"></i>${T('nav.' + key)}</a>`
+      ).join('');
+      document.querySelectorAll('[data-lang-key]').forEach(el => { el.textContent = T(el.dataset.langKey); });
+      document.querySelectorAll('.sidebar-link').forEach(link => { link.classList.toggle('active', link.dataset.view === state.currentView); });
+      const activeLinkText = document.querySelector(`.sidebar-link.active`)?.textContent;
+      if(activeLinkText) dom.mobileHeader.textContent = activeLinkText.trim();
+      document.querySelectorAll('.view-container').forEach(view => { view.classList.toggle('hidden', view.id !== `view-${state.currentView}`); });
+    }
+
+    function applyTheme() {
+      document.documentElement.dataset.theme = state.theme;
+      // FIX: Use dom.themeToggle instead of themeToggle directly
+      dom.themeToggle.querySelector('i').className = `fas ${state.theme === 'light' ? 'fa-moon' : 'fa-sun'}`;
+      if(state.currentView === 'analysis') renderAnalysisCharts();
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'fa' ? 'rtl' : 'ltr';
+      dom.langToggle.textContent = state.lang === 'fa' ? 'EN' : 'FA';
+      renderView(state.currentView);
+    }
+
+    function renderAnalysisCharts() {
+      const chartTextColor = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary');
+      const chartGridColor = getComputedStyle(document.documentElement).getPropertyValue('--border-color');
+
+      const tasksByStatusCtx = document.getElementById('tasks-by-status-chart')?.getContext('2d');
+      const tasksByTeamCtx = document.getElementById('tasks-by-team-chart')?.getContext('2d');
+      if (!tasksByStatusCtx || !tasksByTeamCtx) return;
+
+      const statusCounts = appData.tasks.reduce((acc, task) => ({...acc, [task.status]:(acc[task.status] || 0) + 1}), {});
+      const teamCounts = appData.tasks.reduce((acc, task) => ({...acc, [task.team]:(acc[task.team] || 0) + 1}), {});
+
+      activeCharts.push(new Chart(tasksByStatusCtx, {
+        type: 'doughnut',
+        data: { labels: [T('board.done'), T('board.doing'), T('board.todo')], datasets: [{ data: [statusCounts.done || 0, statusCounts.doing || 0, statusCounts.todo || 0], backgroundColor: ['#238636', '#58a6ff', '#848d97'], borderColor: 'var(--bg-secondary)', borderWidth: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: chartTextColor } } } }
+      }));
+      activeCharts.push(new Chart(tasksByTeamCtx, {
+        type: 'bar',
+        data: { labels: Object.keys(teamCounts), datasets: [{ data: Object.values(teamCounts), backgroundColor: ['#34d399', '#60a5fa', '#f472b6', '#c084fc'], borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { color: chartTextColor }, grid: { color: chartGridColor } }, x: { ticks: { color: chartTextColor }, grid: { color: 'transparent' } } }, plugins: { legend: { display: false } } }
+      }));
+    }
+
+    // =================================================
+    // INITIALIZATION & EVENT LISTENERS
+    // =================================================
+
+    function initMainApp() {
+      setupEventListeners();
+      applyTheme();
+      applyLanguage();
+    }
+
+    function setupEventListeners() {
+      dom.themeToggle.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+      });
+      dom.langToggle.addEventListener('click', () => {
+        state.lang = state.lang === 'fa' ? 'en' : 'fa';
+        applyLanguage();
+      });
+      dom.menuToggle.addEventListener('click', () => dom.sidebar.classList.toggle('open'));
+      dom.contentArea.addEventListener('click', () => dom.sidebar.classList.remove('open'));
+
+      document.body.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const { action, view, modal, taskId, phaseId } = target.dataset;
+        const closeModal = () => dom.modalContainer.innerHTML = '';
+
+        const actions = {
+          'switch-view': () => { if (window.innerWidth < 768) dom.sidebar.classList.remove('open'); renderView(view); },
+          'view-phase': () => { appData.settings.viewingPhaseId = phaseId; renderView('timeline'); },
+          'open-modal': () => {
+            if (modal === 'add-task') dom.modalContainer.innerHTML = templates.addTaskModal(appData, state.lang);
+            if (modal === 'edit-task') dom.modalContainer.innerHTML = templates.editTaskModal(taskId, appData, state.lang);
+          },
+          'close-modal': closeModal,
+          'close-modal-overlay': (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(); },
+        };
+        if(actions[action]) actions[action](e);
+      });
+
+      document.body.addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target;
+        const data = Object.fromEntries(new FormData(form).entries());
+
+        if (form.id === 'add-task-form') {
+          appData.tasks.push({ id: `t${Date.now()}`, status: 'todo', title: {fa: data.title, en: data.title}, ...data });
+          dom.modalContainer.innerHTML = '';
+          renderView('board');
+        }
+        if (form.id === 'edit-task-form') {
+          const taskId = form.dataset.taskId;
+          const taskIndex = appData.tasks.findIndex(t => t.id === taskId);
+          if (taskIndex > -1) {
+            appData.tasks[taskIndex] = { ...appData.tasks[taskIndex], ...data, title: {fa: data.title, en: data.title} };
+          }
+          dom.modalContainer.innerHTML = '';
+          renderView('board');
+        }
+        if (form.id === 'join-request-form') {
+          alert(T('join.requestSent'));
+          form.reset();
+        }
+      });
+
+      let draggedTaskId = null;
+      document.body.addEventListener('dragstart', e => { if (e.target.classList.contains('kanban-card')) { draggedTaskId = e.target.dataset.taskId; e.target.classList.add('dragging'); } });
+      document.body.addEventListener('dragend', e => { if (e.target.classList.contains('kanban-card')) { e.target.classList.remove('dragging'); } });
+      document.body.addEventListener('dragover', e => e.preventDefault());
+      document.body.addEventListener('drop', e => {
+        e.preventDefault();
+        const column = e.target.closest('.kanban-column');
+        if (column && draggedTaskId) {
+          const task = appData.tasks.find(t => t.id === draggedTaskId);
+          if (task) task.status = column.dataset.status;
+          renderView('board');
+        }
+      });
+    }
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      dom.loginView.classList.add('hidden');
+      dom.mainApp.classList.remove('hidden');
+      initMainApp();
+    });
+
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!-- frontend/public/project-proposal.html (MODIFIED) -->
+<!-- این صفحه پروپوزال داینامیک یک پروژه را نمایش می‌دهد -->
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پروپوزال پروژه</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/themes.css">
+    <!-- Library for rendering diagrams from text -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+<div id="background-wrap"></div>
+<div id="app-container" class="container mx-auto p-4 md:p-8">
+    <header id="proposal-header" class="text-center mb-12"></header>
+    <main id="proposal-main-content">
+        <!-- Dynamic sections will be injected here -->
+    </main>
+    <div id="join-banner" class="join-us-banner mt-12"></div>
+</div>
+
+<script>
+    // Helper function to render a single dynamic section
+    function renderSection(section) {
+        const content = section.content_fa ? JSON.parse(section.content_fa) : {};
+        const titleHtml = `<h2 class="text-3xl font-bold mb-4 flex items-center"><i class="${section.icon || ''} text-accent-primary me-3"></i>${section.title_fa}</h2>`;
+        let contentHtml = '';
+
+        switch(section.section_type) {
+            case 'text':
+                contentHtml = `<p class="text-lg text-secondary leading-relaxed">${content.text || ''}</p>`;
+                break;
+            case 'image':
+                contentHtml = `<img src="${content.url}" alt="${content.alt || section.title_fa}" class="w-full rounded-lg shadow-lg">`;
+                break;
+            case 'diagram':
+                // Mermaid.js will render this pre tag
+                contentHtml = `<pre class="mermaid text-center">${content.code || ''}</pre>`;
+                break;
+            // Add more cases for 'file', 'gallery', etc.
+        }
+
+        return `<div class="section-card">${titleHtml}${contentHtml}</div>`;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const projectId = urlParams.get('id');
+        const appContainer = document.getElementById('app-container');
+
+        if (!projectId) {
+            appContainer.innerHTML = '<h1 class="text-center text-2xl p-20">شناسه پروژه مشخص نشده است.</h1>';
+            return;
+        }
+
+        try {
+            // Fetch public seed for this specific project
+            const response = await fetch(`/api/projects/${projectId}/public`);
+            if (!response.ok) throw new Error('Project not found');
+
+            const { project, sections, team } = await response.json();
+
+            // Apply theme
+            document.body.className = project.theme || 'theme-dark';
+            document.title = `پروپوزال: ${project.name}`;
+
+            // Populate Header
+            document.getElementById('proposal-header').innerHTML = `
+                    <img src="${project.logo_url || 'assets/images/default-logo.png'}" alt="${project.name}" class="w-24 h-24 mx-auto rounded-full mb-4 shadow-lg">
+                    <h1 class="text-5xl font-black">${project.name}</h1>
+                    <p class="text-xl mt-2 text-secondary">${project.tagline}</p>
+                `;
+
+            // Render all dynamic sections
+            const mainContent = document.getElementById('proposal-main-content');
+            mainContent.innerHTML = sections.map(renderSection).join('');
+
+            // Add team section if team exists
+            if(team && team.length > 0) {
+                const teamHtml = team.map(member => `
+                        <div class="member-card">
+                            <img src="${member.avatar_url || 'assets/images/default-avatar.png'}" alt="${member.name}" class="member-avatar">
+                            <div class="relative z-10">
+                                <h4 class="font-bold text-xl">${member.name}</h4>
+                                <p class="text-sm text-accent-primary">${member.roles || ''}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                mainContent.innerHTML += `<div class="section-card"><h2 class="text-3xl font-bold mb-8 text-center">تیم پروژه</h2><div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">${teamHtml}</div></div>`;
+            }
+
+            // Populate Join Banner
+            document.getElementById('join-banner').innerHTML = `
+                    <h2 class="text-4xl font-black">آماده‌اید به ما بپیوندید؟</h2>
+                    <p class="mt-2 text-lg opacity-80">ما همیشه به دنبال افراد بااستعداد و خلاق هستیم.</p>
+                    <a href="new-project-form.html?type=join&project=${projectId}" class="primary-btn mt-6 inline-block">ارسال درخواست عضویت</a>
+                `;
+
+            // Initialize Mermaid.js to render diagrams
+            mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+        } catch (error) {
+            appContainer.innerHTML = `<h1 class="text-center text-red-400 text-2xl p-20">خطا: پروژه مورد نظر یافت نشد.</h1>`;
+            console.error(error);
+        }
+    });
+</script>
+</body>
+</html>

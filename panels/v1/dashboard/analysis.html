@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحلیل وضعیت - هم‌قدم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/themes.css">
+    <style>
+        /* Ensure charts are responsive */
+        .chart-container {
+            position: relative;
+            height: 40vh;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="lang-fa">
+<div id="background-wrap"></div>
+<div id="modal-container"></div>
+<div id="app-container" class="flex h-screen bg-transparent">
+    <aside id="sidebar-container" class="sidebar-wrapper"></aside>
+    <div class="flex-1 flex flex-col min-w-0">
+        <header id="header-container" class="header-wrapper"></header>
+        <main id="content-area" class="p-4 md:p-8 overflow-y-auto flex-1">
+            <h1 class="text-4xl font-bold mb-8">تحلیل وضعیت پروژه</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="section-card">
+                    <h2 class="text-2xl font-bold mb-4 text-center">تسک‌ها بر اساس وضعیت</h2>
+                    <div class="chart-container">
+                        <canvas id="tasks-by-status-chart"></canvas>
+                    </div>
+                </div>
+                <div class="section-card">
+                    <h2 class="text-2xl font-bold mb-4 text-center">تسک‌ها بر اساس تیم</h2>
+                    <div class="chart-container">
+                        <canvas id="tasks-by-team-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card mt-8">
+                <h2 class="text-2xl font-bold mb-4 text-center">پیشرفت کلی پروژه</h2>
+                <div class="w-full bg-tertiary rounded-full h-8 border border-border-color">
+                    <div id="progress-bar" class="bg-accent-secondary h-8 text-white font-bold flex items-center justify-center rounded-full" style="width: 0%;">
+                        <!-- Percentage will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+</body>
+</html>

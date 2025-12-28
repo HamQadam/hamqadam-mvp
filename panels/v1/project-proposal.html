@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پروپوزال پروژه</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/themes.css">
+</head>
+<body> <!-- Theme will be applied by JS -->
+<div id="background-wrap"></div>
+<div id="app-container" class="container mx-auto p-4 md:p-8">
+
+    <!-- Header will be dynamically generated -->
+    <header id="proposal-header" class="text-center mb-12"></header>
+
+    <!-- Main Content -->
+    <main>
+        <div id="proposal-content" class="section-card">
+            <!-- Vision, Mission, etc. will be injected here -->
+        </div>
+
+        <div id="team-section" class="section-card">
+            <h2 class="text-3xl font-bold mb-8 text-center">آشنایی با تیم پروژه</h2>
+            <div id="team-members-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                <!-- Team members will be injected here -->
+            </div>
+        </div>
+
+        <div id="join-banner" class="join-us-banner">
+            <!-- Join Us banner will be injected here -->
+        </div>
+    </main>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const projectId = urlParams.get('id');
+        const project = AppData.projects[projectId];
+
+        if (!project) {
+            document.body.innerHTML = '<h1 class="text-center text-2xl p-20">پروژه‌ای با این شناسه یافت نشد!</h1>';
+            return;
+        }
+
+        // --- Apply Theme ---
+        App.settings.theme = project.theme;
+        App.applyTheme();
+
+        // --- Set Page Title ---
+        document.title = `پروپوزال: ${project.name}`;
+
+        // --- Populate Header ---
+        document.getElementById('proposal-header').innerHTML = `
+                <img src="${project.logo}" alt="${project.name}" class="w-24 h-24 mx-auto rounded-full mb-4 shadow-lg">
+                <h1 class="text-5xl font-black">${project.name}</h1>
+                <p class="text-xl mt-2 text-secondary">${project.tagline}</p>
+            `;
+
+        // --- Populate Proposal Content ---
+        document.getElementById('proposal-content').innerHTML = `
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-eye text-accent-primary me-3"></i>چشم‌انداز</h2>
+                    <p class="text-lg text-secondary leading-relaxed">${project.proposal.vision}</p>
+                </div>
+                <hr class="border-border-color my-8">
+                <div>
+                    <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-bullseye text-accent-primary me-3"></i>ماموریت</h2>
+                    <p class="text-lg text-secondary leading-relaxed">${project.proposal.mission}</p>
+                </div>
+            `;
+
+        // --- Populate Team ---
+        const teamContainer = document.getElementById('team-members-container');
+        if (project.team && project.team.length > 0) {
+            teamContainer.innerHTML = project.team.map(member => `
+                    <div class="member-card">
+                        <img src="${member.avatar}" alt="${member.name}" class="member-avatar">
+                        <div class="relative z-10">
+                            <h4 class="font-bold text-xl">${member.name}</h4>
+                            <p class="text-sm text-accent-primary">${member.roles.map(r => r.title).join(' / ')}</p>
+                        </div>
+                    </div>
+                `).join('');
+        } else {
+            teamContainer.innerHTML = '<p class="text-secondary text-center col-span-full">تیم این پروژه هنوز تشکیل نشده است.</p>';
+        }
+
+        // --- Populate Join Banner ---
+        document.getElementById('join-banner').innerHTML = `
+                <h2 class="text-4xl font-black">آماده‌اید به ما بپیوندید؟</h2>
+                <p class="mt-2 text-lg opacity-80">ما همیشه به دنبال افراد بااستعداد و خلاق برای پیشبرد اهدافمان هستیم.</p>
+                <a href="new-project-form.html?type=join&project=${projectId}" class="primary-btn mt-6 inline-block">ارسال درخواست عضویت</a>
+            `;
+    });
+</script>
+</body>
+</html>

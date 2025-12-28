@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پروپوزال پروژه - هم‌قدم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="../assets/css/themes.css">
+</head>
+<body class="lang-fa">
+<div id="background-wrap"></div>
+<div id="modal-container"></div>
+<div id="app-container" class="flex h-screen bg-transparent">
+    <aside id="sidebar-container" class="sidebar-wrapper"></aside>
+    <div class="flex-1 flex flex-col min-w-0">
+        <header id="header-container" class="header-wrapper"></header>
+        <main id="content-area" class="p-4 md:p-8 overflow-y-auto flex-1">
+            <h1 class="text-4xl font-black mb-8">
+                پروپوزال محصول: <span id="project-name-placeholder" class="gradient-text"></span>
+            </h1>
+
+            <div id="proposal-vision-card" class="section-card">
+                <!-- Vision content will be injected here -->
+            </div>
+
+            <div id="proposal-mission-card" class="section-card">
+                <!-- Mission content will be injected here -->
+            </div>
+
+            <div id="proposal-goals-card" class="section-card">
+                <h2 class="text-2xl font-bold mb-4">اهداف کلیدی</h2>
+                <ul class="list-disc list-inside space-y-3 text-secondary">
+                    <li>ایجاد یک پلتفرم کاربرپسند برای مدیریت پروژه از ایده تا اجرا.</li>
+                    <li>فراهم کردن ابزارهای قدرتمند برای همکاری تیمی و ارتباطات شفاف.</li>
+                    <li>ساختن یک جامعه فعال از توسعه‌دهندگان و ایده‌پردازان.</li>
+                    <li>توسعه یک سیستم ماژولار و قابل توسعه برای افزودن قابلیت‌های جدید در آینده.</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+</div>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script>
+    // Page specific script for dashboard index
+    document.addEventListener('DOMContentLoaded', () => {
+        const project = AppData.projects.hamqadam;
+        document.getElementById('project-name-placeholder').textContent = project.name;
+
+        const visionCard = document.getElementById('proposal-vision-card');
+        visionCard.innerHTML = `
+                <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-eye text-accent-primary me-3"></i>چشم‌انداز</h2>
+                <p class="text-lg text-secondary leading-relaxed">${project.proposal.vision}</p>
+            `;
+
+        const missionCard = document.getElementById('proposal-mission-card');
+        missionCard.innerHTML = `
+                <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-bullseye text-accent-primary me-3"></i>ماموریت</h2>
+                <p class="text-lg text-secondary leading-relaxed">${project.proposal.mission}</p>
+            `;
+    });
+</script>
+</body>
+</html>

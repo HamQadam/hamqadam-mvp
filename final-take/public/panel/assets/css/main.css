@@ -1,0 +1,226 @@
+/* Using TailwindCSS for utilities, this file is for custom components and layout */
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-fa);
+    scroll-behavior: smooth;
+    transition: background-color 0.4s, color 0.4s;
+}
+
+/* --- Base Layout Components - MENU FIX --- */
+.sidebar {
+    transition: transform 0.3s ease-in-out;
+}
+/* Default state (hidden off-screen) for mobile */
+@media (max-width: 767px) {
+    html[dir="rtl"] .sidebar {
+        transform: translateX(100%);
+    }
+    html[dir="ltr"] .sidebar {
+        transform: translateX(-100%);
+    }
+    /* Open state for mobile */
+    .sidebar.open {
+        transform: translateX(0);
+    }
+}
+
+
+.header-wrapper {
+    background-color: var(--bg-secondary-translucent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* --- Custom Components --- */
+.section-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 1.5rem;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    transition: all 0.3s;
+}
+
+.primary-btn {
+    background-color: var(--accent-secondary);
+    color: white;
+    font-weight: bold;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.2s ease-in-out;
+    border: 1px solid transparent;
+    box-shadow: 0 0 15px -5px var(--accent-secondary);
+}
+.primary-btn:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 0 25px -5px var(--accent-secondary);
+}
+
+/* --- Form Elements --- */
+.input-field {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    color: var(--text-primary);
+    transition: all 0.2s;
+}
+.input-field:focus {
+    outline: none;
+    border-color: var(--accent-secondary);
+    box-shadow: 0 0 0 3px rgba(114, 47, 255, 0.3);
+}
+
+/* --- Modal Styles (from v16) --- */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 50; opacity: 0; transition: opacity 0.3s ease;
+    pointer-events: none; backdrop-filter: blur(5px);
+}
+.modal-overlay.active {
+    opacity: 1; pointer-events: auto;
+}
+.modal-content {
+    background-color: var(--bg-tertiary);
+    padding: 2rem; border-radius: 1rem;
+    width: 90%; max-width: 600px;
+    transform: scale(0.95); transition: transform 0.3s ease;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.modal-overlay.active .modal-content {
+    transform: scale(1);
+}
+
+/* --- Improved Member Card Style (Typo Fixed) --- */
+.member-card {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+.member-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    border-color: var(--accent-primary);
+}
+.member-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, var(--accent-primary-translucent) 0%, transparent 40%);
+    transition: opacity 0.5s;
+    opacity: 0;
+    animation: rotate 10s linear infinite;
+}
+.member-card:hover::before {
+    opacity: 1;
+}
+.member-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    object-fit: cover;
+    border: 4px solid var(--accent-primary);
+    position: relative;
+    z-index: 2;
+}
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* --- Kanban Board Styles --- */
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+}
+.kanban-column {
+    background-color: var(--bg-secondary-translucent);
+    border-radius: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    transition: background-color 0.2s;
+}
+.kanban-column.drag-over {
+    background-color: var(--accent-primary-translucent);
+}
+.kanban-card {
+    background: var(--bg-tertiary);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid; /* color set by JS */
+    cursor: grab;
+    transition: all 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+.kanban-card:hover {
+    transform: scale(1.03);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+html[dir="rtl"] .kanban-card {
+    border-left: none;
+    border-right: 4px solid; /* color set by JS */
+}
+.kanban-card.dragging {
+    opacity: 0.5;
+    transform: scale(0.95);
+}
+/* Team-specific card colors */
+.kanban-card.card-backend { border-color: #238636; }
+.kanban-card.card-frontend { border-color: #58a6ff; }
+.kanban-card.card-design { border-color: #d2a8ff; }
+.kanban-card.card-bot { border-color: #db61a2; }
+
+
+/* --- Improved Timeline --- */
+.timeline-track {
+    display: flex;
+    height: 20px;
+    background-color: var(--bg-primary);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    width: 100%;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+}
+.timeline-progress-segment {
+    height: 100%;
+    transition: all 0.4s ease;
+    cursor: pointer;
+    position: relative;
+    filter: saturate(0.8);
+    background-size: 20px 20px;
+}
+.timeline-progress-segment:hover, .timeline-progress-segment.active {
+    transform: scaleY(1.3);
+    filter: saturate(1.2) brightness(1.2);
+}
+.phase-p1 { background-image: repeating-linear-gradient(45deg, #58a6ff 0, #58a6ff 2px, transparent 2px, transparent 10px); }
+.phase-p2 { background-image: repeating-linear-gradient(45deg, #db61a2 0, #db61a2 2px, transparent 2px, transparent 10px); }
+.phase-p3 { background-image: repeating-linear-gradient(45deg, #d2a8ff 0, #d2a8ff 2px, transparent 2px, transparent 10px); }
+
+
+/* --- Join Us Banner --- */
+.join-us-banner {
+    text-align: center;
+    padding: 4rem 2rem;
+    border-radius: 2rem;
+    margin-top: 2rem;
+    background: linear-gradient(45deg, var(--accent-secondary), var(--accent-primary));
+    color: white;
+}

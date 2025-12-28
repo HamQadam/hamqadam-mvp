@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- زبان و تم اولیه توسط جاوا اسکریپت مدیریت خواهد شد -->
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پلتفرم مدیریت پروژه هم‌قدم</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Vazirmatn & Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for Analysis Page -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- این پس‌زمینه متحرک در همه صفحات وجود دارد -->
+<div id="background-wrap">
+  <div class="ball ball-1"></div>
+  <div class="ball ball-2"></div>
+  <div class="ball ball-3"></div>
+</div>
+
+<!--
+  نقطه ورود اصلی برنامه (App Container)
+  جاوا اسکریپت محتوای مناسب (صفحه ورود، لیست پروژه‌ها یا داشبورد پروژه) را در اینجا قرار می‌دهد
+-->
+<div id="app-container">
+  <!-- محتوای داینامیک در اینجا بارگذاری می‌شود -->
+</div>
+
+<!--
+    قالب‌های مودال در اینجا قرار می‌گیرند تا در کل برنامه قابل دسترس باشند
+-->
+<div id="modal-container"></div>
+
+<!-- Main Application Logic -->
+<script src="app.js"></script>
+</body>
+</html>

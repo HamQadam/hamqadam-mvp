@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<!-- Initial language is set here, will be updated by JS -->
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پلتفرم مدیریت پروژه هم‌قدم</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Vazirmatn for Persian, Inter for English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for Analysis Page -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Styles -->
+  <style>
+    :root {
+      --bg-primary: #010409;
+      --bg-secondary: #0d1117;
+      --bg-tertiary: #161b22;
+      --border-color: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #7d8590;
+      --accent-primary: #bf8bff;
+      --accent-secondary: #72f;
+    }
+    /* Set font based on language direction */
+    [dir="rtl"] body { font-family: 'Vazirmatn', sans-serif; }
+    [dir="ltr"] body { font-family: 'Inter', sans-serif; }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      scroll-behavior: smooth;
+      overflow: hidden;
+    }
+    /* Animated Mesh Gradient Background */
+    #background-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .ball {
+      position: absolute;
+      border-radius: 100%;
+      opacity: 0.2;
+      filter: blur(80px);
+      animation: move-ball 25s infinite alternate;
+    }
+    .ball-1 { background: #58a6ff; width: 300px; height: 300px; top: 10%; left: 10%; }
+    .ball-2 { background: #db61a2; width: 400px; height: 400px; top: 60%; left: 70%; animation-duration: 30s; }
+    .ball-3 { background: #d2a8ff; width: 250px; height: 250px; top: 40%; left: 40%; animation-duration: 20s; }
+    @keyframes move-ball {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(100px, -100px) scale(1.2); }
+    }
+
+    /* Core Components */
+    .sidebar {
+      transition: transform 0.3s ease-in-out;
+      background-color: rgba(22, 27, 34, 0.7);
+      backdrop-filter: blur(12px);
+    }
+    [dir="rtl"] .sidebar { border-left: 1px solid var(--border-color); }
+    [dir="ltr"] .sidebar { border-right: 1px solid var(--border-color); }
+
+    .sidebar-link { display: flex; align-items: center; padding: 0.75rem 1rem; border-radius: 0.5rem; transition: all 0.2s; font-weight: 500; cursor: pointer; white-space: nowrap; border: 1px solid transparent; }
+    .sidebar-link:hover { background-color: rgba(191, 139, 255, 0.1); border-color: rgba(191, 139, 255, 0.3); transform: translateY(-2px); }
+    .sidebar-link.active { background-color: var(--accent-secondary); color: white; box-shadow: 0 0 15px rgba(114, 47, 255, 0.5); }
+    .section-card { background-color: rgba(22, 27, 34, 0.8); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 2.5rem; margin-bottom: 2.5rem; backdrop-filter: blur(10px); }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 50; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; backdrop-filter: blur(5px); }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-content { background-color: rgba(22, 27, 34, 0.9); padding: 2rem; border-radius: 1rem; width: 90%; max-width: 600px; transform: scale(0.95); transition: transform 0.3s ease; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.5);}
+    .modal-overlay.active .modal-content { transform: scale(1); }
+    .primary-btn { background-color: var(--accent-secondary); color: white; transition: all 0.2s; box-shadow: 0 0 15px rgba(114, 47, 255, 0.5); border-radius: 0.5rem; }
+    .primary-btn:hover { background-color: #8b5cf6; box-shadow: 0 0 25px rgba(114, 47, 255, 0.8); transform: translateY(-2px); }
+    .secondary-btn { background-color: #21262d; border: 1px solid var(--border-color); color: var(--text-primary); transition: all 0.2s; border-radius: 0.5rem;}
+    .secondary-btn:hover { background-color: #30363d; border-color: #8b949e; }
+    .input-field { background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.75rem 1rem; color: var(--text-primary); transition: border-color 0.2s, box-shadow 0.2s; }
+    .input-field:focus { outline: none; border-color: var(--accent-secondary); box-shadow: 0 0 0 3px rgba(114, 47, 255, 0.3); }
+    .gradient-text { background: linear-gradient(to right, #58a6ff, #d2a8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* Team Page */
+    .member-card { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem; text-align: center; transition: all 0.3s ease; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+    .member-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); border-color: var(--accent-primary); }
+    .member-avatar { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1rem; object-fit: cover; border: 3px solid var(--border-color); }
+    .role-tag { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; border: 1px solid; }
+    .role-tag-lead { border-color: #e3b341; color: #e3b341; background-color: rgba(227, 179, 65, 0.1); }
+    .role-tag-backend { border-color: #34d399; color: #34d399; background-color: rgba(52, 211, 153, 0.1); }
+    .role-tag-frontend { border-color: #60a5fa; color: #60a5fa; background-color: rgba(96, 165, 250, 0.1); }
+    .role-tag-design { border-color: #c084fc; color: #c084fc; background-color: rgba(192, 132, 252, 0.1); }
+    .role-tag-bot { border-color: #f472b6; color: #f472b6; background-color: rgba(244, 114, 182, 0.1); }
+    .synergy-column { background-color: rgba(13, 17, 23, 0.5); border-radius: 0.75rem; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .synergy-column h3 { border-bottom: 2px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1rem; font-weight: 700; }
+    .synergy-person { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: 0.5rem; }
+    .synergy-person img { width: 32px; height: 32px; border-radius: 50%; }
+
+    /* Kanban Board */
+    /*.kanban-card { cursor: pointer; }*/
+    [dir="rtl"] .kanban-card { border-right: 4px solid; }
+    [dir="ltr"] .kanban-card { border-left: 4px solid; }
+
+    /* Timeline Page */
+    .phase-info-card ul li { position: relative; }
+    [dir="rtl"] .phase-info-card ul li { padding-right: 1.25rem; }
+    [dir="ltr"] .phase-info-card ul li { padding-left: 1.25rem; }
+    /*.phase-info-card ul li::before { content: '✓'; position: absolute; top: 1px; color: var(--accent-primary); }*/
+    [dir="rtl"] .phase-info-card ul li::before { right: 0; }
+    [dir="ltr"] .phase-info-card ul li::before { left: 0; }
+
+
+
+    /* Kanban Board */
+    .kanban-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+    .kanban-column { background-color: rgba(13, 17, 23, 0.5); border-radius: 1rem; padding: 1rem; border: 1px solid var(--border-color); transition: background-color 0.2s; }
+    .kanban-column.drag-over { background-color: rgba(191, 139, 255, 0.1); }
+    .kanban-card { background: var(--bg-tertiary); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem; border-right: 4px solid; cursor: pointer; transition: all 0.2s; }
+    .kanban-card:active { cursor: grabbing; }
+    .kanban-card.dragging { opacity: 0.5; transform: scale(0.95); }
+    .card-backend { border-color: #34d399!important; } .card-frontend { border-color: #60a5fa!important; } .card-bot { border-color: #f472b6!important; } .card-design { border-color: #c084fc!important; }
+
+    /* Timeline Page */
+    .timeline-container { padding: 1rem 0; }
+    .timeline-track { display: flex; height: 25px; background-color: var(--bg-primary); border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); width: 100%; }
+    .timeline-progress-segment {
+      height: 100%;
+      transition: all 0.4s ease;
+      cursor: pointer;
+      position: relative;
+      background-size: 200% 200%;
+      animation: gradient-animation 4s ease infinite;
+    }
+    .timeline-progress-segment:hover { transform: scaleY(1.2); filter: brightness(1.3); }
+    .timeline-progress-segment.active { box-shadow: 0 0 15px rgba(255,255,255,0.7), inset 0 0 10px rgba(255,255,255,0.3); }
+    .phase-p1 { background-image: linear-gradient(45deg, #58a6ff, #3b82f6); }
+    .phase-p2 { background-image: linear-gradient(45deg, #db61a2, #c026d3); }
+    .phase-p3 { background-image: linear-gradient(45deg, #d2a8ff, #a855f7); }
+    @keyframes gradient-animation { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+    .timeline-labels-container { display: flex; justify-content: space-between; margin-top: 1rem; color: var(--text-secondary); font-size: 0.8rem; font-weight: 500; padding: 0 5px; }
+    .timeline-labels { display: flex; margin-top: 1rem; width:100%; }
+    .timeline-label { text-align: center; color: var(--text-secondary); font-size: 0.8rem; font-weight: 500; cursor:pointer; }
+    .timeline-label.active-label { color: var(--text-primary); font-weight: 700; }
+    .phase-info-card { background: var(--bg-tertiary); border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .phase-info-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; }
+    .phase-info-card ul li { position: relative; padding-right: 1.25rem; }
+    .phase-info-card ul li::before { content: '✓'; position: absolute; right: 0; color: var(--accent-primary); }
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+    .week-box { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1rem; }
+    .week-box h4 { font-weight: 900; color: var(--accent-primary); margin-bottom: 0.5rem; }
+    .week-box p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+  </style>
+</head>
+<body class="bg-gray-900">
+<div id="background-wrap">
+  <div class="ball ball-1"></div>
+  <div class="ball ball-2"></div>
+  <div class="ball ball-3"></div>
+</div>
+
+<!-- Login View -->
+<div id="view-login" class="min-h-screen flex items-center justify-center p-4">
+  <div id="login-card" class="w-full max-w-md p-8 space-y-8 bg-[#161b22] rounded-2xl shadow-2xl border border-[#30363d]">
+    <!-- Login content will be injected by JS -->
+  </div>
+</div>
+
+<!-- Main App View (Initially Hidden) -->
+<div id="main-app" class="hidden flex h-screen">
+  <aside id="sidebar" class="w-64 sidebar p-4 flex-shrink-0 flex flex-col z-40 fixed md:relative h-full">
+    <!-- Sidebar content will be injected by JS -->
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="md:hidden p-4 bg-[#161b22]/80 backdrop-blur-sm sticky top-0 z-30 flex justify-between items-center border-b border-[#30363d]">
+      <button id="menu-toggle" class="text-white text-xl p-2"><i class="fas fa-bars"></i></button>
+      <h1 id="mobile-header-title" class="text-lg font-bold text-white"></h1>
+      <div class="w-8"></div> <!-- Spacer -->
+    </header>
+    <main id="content-area" class="p-4 md:p-8 overflow-y-auto flex-1">
+      <div id="view-proposal" class="view-container"></div>
+      <div id="view-team" class="view-container hidden"></div>
+      <div id="view-timeline" class="view-container hidden"></div>
+      <div id="view-board" class="view-container hidden"></div>
+      <div id="view-analysis" class="view-container hidden"></div>
+      <div id="view-join" class="view-container hidden"></div>
+      <div id="view-docs" class="view-container hidden"></div>
+    </main>
+  </div>
+</div>
+
+<div id="modal-container"></div>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // --- I18N TRANSLATIONS & DATA ---
+    const translations = {
+      fa: {
+        // General
+        appName: "هم‌قدم",
+        appDescription: "پلتفرم مدیریت و توسعه پروژه شما",
+        loginButton: "ورود به پلتفرم",
+        usernamePlaceholder: "نام کاربری (demo)",
+        passwordPlaceholder: "رمز عبور (1234)",
+        finalVersion: "نسخه نهایی",
+        switchToLang: "English",
+
+        // Sidebar
+        sidebar: {
+          projectTitle: "پروژه هم‌قدم",
+          proposal: "پروپوزال محصول",
+          team: "تیم پروژه",
+          timeline: "تایم‌لاین و فازها",
+          board: "بورد تسک‌ها",
+          analysis: "تحلیل وضعیت",
+          join: "درخواست عضویت",
+          docs: "مستندات سیستم",
+        },
+
+        // Proposal Page
+        proposalPage: {
+          title: "پروپوزال محصول",
+          visionTitle: "چشم‌انداز",
+          missionTitle: "ماموریت",
+          teamIntroTitle: "آشنایی با تیم پروژه",
+          joinSectionTitle: "علاقه‌مند به همکاری هستید؟",
+          joinSectionDesc: "ما همیشه به دنبال افراد باانگیزه و بااستعداد برای پیوستن به تیم هم‌قدم هستیم. اگر چشم‌انداز ما برای شما جذاب است، خوشحال می‌شویم درخواست شما را دریافت کنیم.",
+          joinButton: "به تیم ما بپیوندید",
+        },
+
+        // Team Page
+        teamPage: {
+          title: "مدیریت تیم پروژه",
+          membersTitle: "اعضای کلیدی تیم",
+          synergyMapTitle: "نقشه هماهنگی تیم",
+          synergyLead: "رهبری",
+          synergyBackend: "بک‌اند",
+          synergyFrontend: "فرانت‌اند",
+          synergyBot: "ربات"
+        },
+
+        // Member Modal
+        memberModal: {
+          responsibilities: "حوزه مسئولیت‌ها:",
+          confirmRole: "قبول مسئولیت",
+          roleConfirmed: "عضویت تایید شده"
+        },
+
+        // Timeline Page
+        timelinePage: {
+          title: "تایم‌لاین و فازهای پروژه",
+          activePhase: "فاز فعال",
+          activatePhase: "فعال‌سازی این فاز",
+          mainGoal: "هدف اصلی",
+          achievements: "دستاوردها",
+          keyScenarios: "سناریوهای کلیدی",
+          weeklySchedule: "زمان‌بندی هفتگی",
+          week: "هفته",
+        },
+
+        // Board Page
+        boardPage: {
+          title: "بورد تسک‌ها",
+          activePhase: "فاز فعال:",
+          newTask: "تسک جدید",
+          todo: "برای انجام",
+          doing: "در حال انجام",
+          done: "انجام شده",
+        },
+
+        // Analysis Page
+        analysisPage: {
+          title: "تحلیل وضعیت پروژه",
+          overallStats: "آمار کلی",
+          totalTasks: "تعداد کل تسک‌ها",
+          teamMembers: "تعداد اعضای تیم",
+          projectPhases: "تعداد فازهای پروژه",
+          tasksByTeam: "تسک‌ها بر اساس تیم",
+          tasksByStatus: "تسک‌ها بر اساس وضعیت",
+          statusLabels: ['انجام شده', 'در حال انجام', 'برای انجام'],
+          teamLabels: ['بک‌اند', 'فرانت‌اند', 'ربات', 'طراحی'],
+          taskCount: "تعداد تسک‌ها"
+        },
+
+        // Join Page
+        joinPage: {
+          formTitle: "فرم درخواست عضویت",
+          fullName: "نام کامل",
+          contactInfo: "اطلاعات تماس",
+          mainSkills: "مهارت‌های اصلی",
+          skillsPlaceholder: "مثال: React, Figma",
+          yourMessage: "پیام شما",
+          submitRequest: "ارسال درخواست",
+          pendingRequests: "درخواست‌های در حال بررسی",
+          noRequests: "درخواستی برای بررسی وجود ندارد.",
+          requestSuccess: "درخواست شما با موفقیت ثبت شد!",
+        },
+
+        // Docs Page
+        docsPage: {
+          title: "مستندات جامع سیستم",
+          archTitle: "معماری کلی",
+          entitiesTitle: "موجودیت‌های اصلی",
+          userStoryTitle: "داستان کاربر نمونه (سارا)",
+          setupGuideTitle: "راهنمای راه‌اندازی و استفاده",
+          gitflowTitle: "گردش کار Git (پیشنهادی)",
+        },
+
+        // Modals
+        addTaskModal: {
+          title: "افزودن تسک جدید",
+          taskTitle: "عنوان تسک",
+          description: "توضیحات (اختیاری)",
+          assignee: "مسئول",
+          team: "تیم",
+          save: "ذخیره",
+        },
+        editTaskModal: {
+          title: "ویرایش تسک",
+          taskTitleLabel: "عنوان",
+          descriptionLabel: "توضیحات",
+          assigneeLabel: "مسئول",
+          statusLabel: "وضعیت",
+          saveChanges: "ذخیره تغییرات",
+        },
+
+        // Data Translations
+        data: {
+          proposal: {
+            vision: "هم‌قدم، بستری برای پرورش همکاری، تسهیل شکل‌گیری و پیشرفت کار تیمی، و فراهم آوردن محیطی برای ارائه، کشف و توسعه ایده‌ها، پروژه‌ها و محصولات است.",
+            mission: "هدف اصلی، ساخت یک پلتفرم آنلاین است که در آن افراد بتوانند تیم تشکیل دهند، پروژه‌ها را آغاز و مدیریت کنند، دانش خود را به اشتراک بگذارند و مسیر یادگیری و حرفه‌ای خود را پیش ببرند.",
+          },
+          phases: {
+            p1: { title: "فاز ۱: محصول اولیه (MVP)", goal: "ایجاد یک هسته پایدار با قابلیت‌های اصلی برای جذب کاربران اولیه و تست مفروضات.", features: ["احراز هویت کامل", "مدیریت پروفایل کاربری", "ایجاد و مدیریت تیم", "ساخت و انتشار پست"], scenarios: ["کاربر از طریق ربات تلگرام ثبت‌نام می‌کند.", "کاربر یک تیم جدید می‌سازد و دوستش را دعوت می‌کند."], weeks: [{num: 1, desc: "شروع کار و تنظیم ابزارها، پیاده‌سازی احراز هویت."}, {num: 2, desc: "توسعه APIهای مربوط به تیم و پروفایل کاربری."}, {num: 3, desc: "طراحی UI Kit نهایی و پیاده‌سازی صفحات اصلی وب."}, {num: 4, desc: "پیاده‌سازی دستورات اصلی ربات و تست یکپارچگی اولیه."}] },
+            p2: { title: "فاز ۲: ویژگی‌های تعاملی", goal: "افزایش تعاملات درون‌برنامه‌ای و تکمیل ابزارهای همکاری.", features: ["سیستم کامنت و نوتیفیکیشن", "مدیریت پروژه و تسک", "سیستم روتین‌ها"], scenarios: ["یک عضو برای پستی کامنت می‌گذارد.", "مدیر پروژه برای اعضا تسک تعریف می‌کند."], weeks: [{num: 5, desc: "توسعه و پیاده‌سازی کامل سیستم کامنت‌گذاری."}, {num: 6, desc: "ایجاد زیرساخت مدیریت پروژه و تسک‌ها در بک‌اند."}, {num: 7, desc: "طراحی و پیاده‌سازی سیستم روتین‌ها و نوتیفیکیشن‌ها."}] },
+            p3: { title: "فاز ۳: جامعه‌سازی", goal: "تبدیل پلتفرم به یک اکوسیستم پویا و جذب کاربران بیشتر.", features: ["جستجوی پیشرفته", "گیمیفیکیشن و پروفایل عمومی", "داشبوردهای تحلیلی"], scenarios: ["یک کاربر بر اساس مهارت، کاربران دیگر را جستجو می‌کند.", "یک سیستم امتیازدهی برای تشویق اعضا فعال پیاده‌سازی می‌شود."], weeks: [{num: 8, desc: "پیاده‌سازی قابلیت جستجوی پیشرفته برای کاربران و محتوا."}, {num: 9, desc: "توسعه سیستم گیمیفیکیشن و داشبوردهای تحلیلی برای کاربران."}] }
+          },
+          tasks: {
+            t1: { title: "پیاده‌سازی API احراز هویت", description: "endpointهای لازم برای ثبت‌نام و ورود کاربران با JWT." },
+            t2: { title: "طراحی UI Kit در Figma", description: "ایجاد کتابخانه کامپوننت‌ها، رنگ‌ها و تایپوگرافی پروژه." },
+            t3: { title: "پیاده‌سازی صفحات ورود", description: "ساخت کامپوننت‌های React برای فرم‌های ورود و ثبت‌نام." },
+            t4: { title: "دستور /start در ربات", description: "پیاده‌سازی منطق خوش‌آمدگویی و راهنمایی اولیه کاربر." },
+            t5: { title: "CRUD API برای تیم", description: "توسعه APIهای ساخت، خواندن، آپدیت و حذف تیم‌ها." },
+            t6: { title: "دستور hq create team در ربات", description: "امکان ساخت تیم جدید از طریق کامند در ربات تلگرام." }
+          },
+          team: {
+            m1: { name: "مهدی", roles: [{title: "رهبر تیم", tag: "lead"}, {title: "توسعه‌دهنده بک‌اند", tag: "backend"}], responsibilities: ["معماری و توسعه زیرساخت بک‌اند", "مدیریت کلی تیم و پروژه", "تصمیم‌گیری‌های فنی نهایی", "هماهنگی بین تیم‌ها"] },
+            m2: { name: "امیر", roles: [{title: "توسعه‌دهنده بک‌اند", tag: "backend"}], responsibilities: ["توسعه APIهای اصلی سیستم", "مدیریت و طراحی دیتابیس", "اطمینان از پایداری و امنیت سرویس‌ها"] },
+            m3: { name: "محمدرضا", roles: [{title: "رهبر فرانت‌اند", tag: "lead"}, {title: "توسعه‌دهنده فرانت‌اند", tag: "frontend"}], responsibilities: ["رهبری تیم فرانت‌اند", "معماری کامپوننت‌های React", "اتصال به APIهای بک‌اند", "بازبینی کد اعضای تیم فرانت"] },
+            m4: { name: "ایمان", roles: [{title: "طراح UI/UX", tag: "design"}, {title: "توسعه‌دهنده فرانت‌اند", tag: "frontend"}], responsibilities: ["طراحی رابط کاربری (UI) و تجربه کاربری (UX)", "پیاده‌سازی طرح‌ها در Figma", "توسعه کامپوننت‌های وب با Next.js"] },
+            m5: { name: "علی", roles: [{title: "رهبر تیم ربات", tag: "lead"}, {title: "توسعه‌دهنده ربات", tag: "bot"}], responsibilities: ["رهبری تیم توسعه ربات", "طراحی معماری ربات تلگرام", "تعریف و مدیریت دستورات اصلی ربات (SVO)"] },
+            m6: { name: "محمد", roles: [{title: "توسعه‌دهنده ربات", tag: "bot"}], responsibilities: ["پیاده‌سازی دستورات و فیچرهای ربات", "کار با کتابخانه python-telegram-bot", "دیباگ و تست عملکرد ربات"] },
+          },
+          docs: {
+            archP1: "سیستم هم‌قدم از یک معماری سه لایه سرویس‌گرا بهره می‌برد. تمام منطق‌ها در **هسته مرکزی (Backend)** متمرکز شده و کلاینت‌ها (**وب** و **ربات**) صرفاً مصرف‌کننده و ارائه‌دهنده این منطق‌ها هستند. این نسخه نمایشی، یک شبیه‌سازی کامل از کلاینت وب است که برای توسعه سریع، تمام منطق را در خود جای داده است.",
+            entities: {
+              user: "کاربر سیستم که می‌تواند عضو تیم‌ها باشد.",
+              team: "گروهی از کاربران که برای یک هدف مشترک کار می‌کنند.",
+              phase: "یک فاز اصلی از پروژه با اهداف و ویژگی‌های مشخص.",
+              task: "یک کار یا وظیفه مشخص در یک فاز و هفته که به فردی تخصیص داده شده."
+            },
+            userStory: [
+              "سارا از طریق صفحه ورود وارد پلتفرم می‌شود.",
+              "او ابتدا از بخش «پروپوزال محصول» دیدن می‌کند تا با اهداف کلی پروژه آشنا شود.",
+              "سپس به بخش «تیم» رفته، با اعضا و نقش‌هایشان آشنا می‌شود و نقش خودش را به عنوان «طراح محصول» تایید می‌کند.",
+              "او در «تایم‌لاین» نگاهی به نقشه راه کلی می‌اندازد و متوجه می‌شود که پروژه در فاز MVP قرار دارد.",
+              "در نهایت وارد «بورد تسک‌ها» شده و تسک \"طراحی وایرفریم‌ها\" که به او محول شده را از ستون \"برای انجام\" به \"در حال انجام\" منتقل می‌کند."
+            ],
+            setupP1: "این نسخه یک فایل HTML کاملاً مستقل است. برای اجرای آن، کافیست فایل را در مرورگر خود باز کنید. هیچ نیازی به سرور یا نصب وابستگی نیست. تمام داده‌ها به صورت ماک در داخل خود فایل تعریف شده‌اند.",
+            gitflowP1: "از مدل GitFlow استفاده می‌کنیم. تمام کدهای جدید در یک `feature branch` توسعه داده شده و پس از تکمیل، به شاخه `develop` مرج می‌شوند. شاخه `main` فقط برای نسخه‌های پایدار است."
+          }
+        }
+      },
+      en: {
+        // General
+        appName: "Ham-Qadam",
+        appDescription: "Your Project Management & Development Platform",
+        loginButton: "Enter Platform",
+        usernamePlaceholder: "Username (demo)",
+        passwordPlaceholder: "Password (1234)",
+        finalVersion: "Final Version",
+        switchToLang: "فارسی",
+
+        // Sidebar
+        sidebar: {
+          projectTitle: "Ham-Qadam Project",
+          proposal: "Product Proposal",
+          team: "Project Team",
+          timeline: "Timeline & Phases",
+          board: "Task Board",
+          analysis: "Status Analysis",
+          join: "Join Request",
+          docs: "System Docs",
+        },
+
+        // Proposal Page
+        proposalPage: {
+          title: "Product Proposal",
+          visionTitle: "Vision",
+          missionTitle: "Mission",
+          teamIntroTitle: "Meet the Project Team",
+          joinSectionTitle: "Interested in Collaborating?",
+          joinSectionDesc: "We are always looking for motivated and talented individuals to join the Ham-Qadam team. If our vision resonates with you, we would be delighted to receive your application.",
+          joinButton: "Join Our Team",
+        },
+
+        // Team Page
+        teamPage: {
+          title: "Project Team Management",
+          membersTitle: "Key Team Members",
+          synergyMapTitle: "Team Synergy Map",
+          synergyLead: "Leadership",
+          synergyBackend: "Backend",
+          synergyFrontend: "Frontend",
+          synergyBot: "Bot"
+        },
+
+        // Member Modal
+        memberModal: {
+          responsibilities: "Areas of Responsibility:",
+          confirmRole: "Accept Responsibility",
+          roleConfirmed: "Membership Confirmed"
+        },
+
+        // Timeline Page
+        timelinePage: {
+          title: "Project Timeline & Phases",
+          activePhase: "Active Phase",
+          activatePhase: "Set as Active Phase",
+          mainGoal: "Main Goal",
+          achievements: "Achievements",
+          keyScenarios: "Key Scenarios",
+          weeklySchedule: "Weekly Schedule",
+          week: "Week",
+        },
+
+        // Board Page
+        boardPage: {
+          title: "Task Board",
+          activePhase: "Active Phase:",
+          newTask: "New Task",
+          todo: "To Do",
+          doing: "In Progress",
+          done: "Done",
+        },
+
+        // Analysis Page
+        analysisPage: {
+          title: "Project Status Analysis",
+          overallStats: "Overall Stats",
+          totalTasks: "Total Tasks",
+          teamMembers: "Team Members",
+          projectPhases: "Project Phases",
+          tasksByTeam: "Tasks by Team",
+          tasksByStatus: "Tasks by Status",
+          statusLabels: ['Done', 'In Progress', 'To Do'],
+          teamLabels: ['Backend', 'Frontend', 'Bot', 'Design'],
+          taskCount: "Number of Tasks"
+        },
+
+        // Join Page
+        joinPage: {
+          formTitle: "Membership Request Form",
+          fullName: "Full Name",
+          contactInfo: "Contact Information",
+          mainSkills: "Main Skills",
+          skillsPlaceholder: "e.g., React, Figma",
+          yourMessage: "Your Message",
+          submitRequest: "Submit Request",
+          pendingRequests: "Pending Requests",
+          noRequests: "No pending requests to review.",
+          requestSuccess: "Your request has been submitted successfully!",
+        },
+
+        // Docs Page
+        docsPage: {
+          title: "System Documentation",
+          archTitle: "Overall Architecture",
+          entitiesTitle: "Core Entities",
+          userStoryTitle: "Sample User Story (Sarah)",
+          setupGuideTitle: "Setup and Usage Guide",
+          gitflowTitle: "Git Workflow (Recommended)",
+        },
+
+        // Modals
+        addTaskModal: {
+          title: "Add New Task",
+          taskTitle: "Task Title",
+          description: "Description (optional)",
+          assignee: "Assignee",
+          team: "Team",
+          save: "Save",
+        },
+        editTaskModal: {
+          title: "Edit Task",
+          taskTitleLabel: "Title",
+          descriptionLabel: "Description",
+          assigneeLabel: "Assignee",
+          statusLabel: "Status",
+          saveChanges: "Save Changes",
+        },
+
+        // Data Translations
+        data: {
+          proposal: {
+            vision: "Ham-Qadam is a platform for fostering collaboration, facilitating team formation and progress, and providing an environment for presenting, discovering, and developing ideas, projects, and products.",
+            mission: "The main goal is to build an online platform where individuals can form teams, initiate and manage projects, share their knowledge, and advance their learning and professional careers.",
+          },
+          phases: {
+            p1: { id: "p1", title: "Phase 1: Minimum Viable Product (MVP)", goal: "Create a stable core with essential features to attract initial users and test assumptions.", features: ["Full Authentication", "User Profile Management", "Team Creation & Management", "Post Creation & Publishing"], scenarios: ["A user signs up via the Telegram bot.", "A user creates a new team and invites a friend."], weeks: [{num: 1, desc: "Kick-off and tool setup, implement authentication."}, {num: 2, desc: "Develop APIs for teams and user profiles."}, {num: 3, desc: "Finalize UI Kit and implement main web pages."}, {num: 4, desc: "Implement core bot commands and initial integration testing."}] },
+            p2: { id: "p2", title: "Phase 2: Interactive Features", goal: "Increase in-app engagement and complete collaboration tools.", features: ["Comment & Notification System", "Project & Task Management", "Routines System"], scenarios: ["A member comments on a post.", "The project manager defines tasks for members."], weeks: [{num: 5, desc: "Develop and implement the full commenting system."}, {num: 6, desc: "Create backend infrastructure for project and task management."}, {num: 7, desc: "Design and implement the routines and notifications system."}] },
+            p3: { id: "p3", title: "Phase 3: Community Building", goal: "Transform the platform into a dynamic ecosystem and attract more users.", features: ["Advanced Search", "Gamification & Public Profiles", "Analytics Dashboards"], scenarios: ["A user searches for other users based on skills.", "An incentive-based scoring system is implemented for active members."], weeks: [{num: 8, desc: "Implement advanced search for users and content."}, {num: 9, desc: "Develop gamification system and user analytics dashboards."}] }
+          },
+          tasks: {
+            t1: { id: "t1", title: "Implement Authentication API", description: "Endpoints for user registration and login with JWT.", assignee: "امیر", status: "done", team: "backend", phaseId: "p1" },
+            t2: { id: "t2", title: "Design UI Kit in Figma", description: "Create the component library, color palette, and typography for the project.", assignee: "ایمان", status: "done", team: "design", phaseId: "p1" },
+            t3: { id: "t3", title: "Implement Login Pages", description: "Build React components for login and registration forms.", assignee: "محمدرضا", status: "doing", team: "frontend", phaseId: "p1"  },
+            t4: { id: "t4", title: "Handle /start command in bot", description: "Implement the welcome message and initial user guidance logic.", assignee: "علی", status: "doing", team: "bot", phaseId: "p1"  },
+            t5: { id: "t5", title: "CRUD API for Teams", description: "Develop APIs for creating, reading, updating, and deleting teams.", assignee: "امیر", status: "todo", team: "backend", phaseId: "p1" },
+            t6: { id: "t6", title: "Handle 'hq create team' in bot", description: "Enable new team creation via a command in the Telegram bot.", assignee: "محمد", status: "todo", team: "bot", phaseId: "p1", week: 2  }
+          },
+          team: {
+            m1: { id: "m1", name: "Mahdi", roles: [{title: "Team Lead", tag: "lead"}, {title: "Backend Developer", tag: "backend"}], responsibilities: ["Backend infrastructure architecture and development", "Overall team and project management", "Final technical decisions", "Coordination between teams"] },
+            m2: { id: "m2", name: "Amir", roles: [{title: "Backend Developer", tag: "backend"}], responsibilities: ["Developing core system APIs", "Database design and management", "Ensuring service stability and security"] },
+            m3: { id: "m3", name: "Mohammadreza", roles: [{title: "Frontend Lead", tag: "lead"}, {title: "Frontend Developer", tag: "frontend"}], responsibilities: ["Leading the frontend team", "Architecting React components", "Connecting to backend APIs", "Code reviews for the frontend team"] },
+            m4: { id: "m4", name: "Iman", roles: [{title: "UI/UX Designer", tag: "design"}, {title: "Frontend Developer", tag: "frontend"}], responsibilities: ["Designing User Interface (UI) and User Experience (UX)", "Implementing designs in Figma", "Developing web components with Next.js"] },
+            m5: { id: "m5", name: "Ali", roles: [{title: "Bot Team Lead", tag: "lead"}, {title: "Bot Developer", tag: "bot"}], responsibilities: ["Leading the bot development team", "Designing the Telegram bot architecture", "Defining and managing core bot commands (SVO)"] },
+            m6: { id: "m6", name: "Mohammad", roles: [{title: "Bot Developer", tag: "bot"}], responsibilities: ["Implementing bot commands and features", "Working with the python-telegram-bot library", "Debugging and testing bot functionality"] },
+          },
+          docs: {
+            archP1: "The Ham-Qadam system utilizes a three-tier service-oriented architecture. All logic is centralized in the **Core Backend**, and clients (**Web** and **Bot**) are merely consumers and presenters of this logic. This demo is a complete simulation of the web client, with all logic self-contained for rapid development.",
+            entities: {
+              user: "A system user who can be a member of teams.",
+              team: "A group of users working towards a common goal.",
+              phase: "A major phase of the project with specific goals and features.",
+              task: "A specific task or duty within a phase and week, assigned to an individual."
+            },
+            userStory: [
+              "Sarah logs into the platform through the login page.",
+              "She first visits the 'Product Proposal' section to understand the project's overall goals.",
+              "Next, she goes to the 'Team' section, gets acquainted with the members and their roles, and confirms her own role as 'Product Designer'.",
+              "In the 'Timeline', she reviews the overall roadmap and sees that the project is in the MVP phase.",
+              "Finally, she enters the 'Task Board' and moves the 'Design Wireframes' task assigned to her from the 'To Do' column to 'In Progress'."
+            ],
+            setupP1: "This version is a completely standalone HTML file. To run it, simply open the file in your browser. No server or dependency installation is required. All data is mocked within the file itself.",
+            gitflowP1: "We use the GitFlow model. All new code is developed in a `feature branch` and, upon completion, is merged into the `develop` branch. The `main` branch is reserved for stable releases only."
+          }
+        }
+      }
+    };
+
+    // --- APP'S CORE DATA STRUCTURE ---
+    const appData = {
+      settings: {
+        activePhaseId: "p1",
+        viewingPhaseId: "p1"
+      },
+      phases: [
+        { id: "p1", duration: 4, startDate: "2024-05-21", endDate: "2024-06-20" },
+        { id: "p2", duration: 3, startDate: "2024-06-21", endDate: "2024-07-11" },
+        { id: "p3", duration: 2, startDate: "2024-07-12", endDate: "2024-07-26" }
+      ],
+      tasks: [
+        { id: "t1", assignee_id: "m2", status: "done", team: "backend", phaseId: "p1" },
+        { id: "t2", assignee_id: "m4", status: "done", team: "design", phaseId: "p1" },
+        { id: "t3", assignee_id: "m3", status: "doing", team: "frontend", phaseId: "p1" },
+        { id: "t4", assignee_id: "m5", status: "doing", team: "bot", phaseId: "p1" },
+        { id: "t5", assignee_id: "m2", status: "todo", team: "backend", phaseId: "p1"},
+        { id: "t6", assignee_id: "m6", status: "todo", team: "bot", phaseId: "p1" },
+      ],
+      team: [
+        { id: "m1", confirmed: true },
+        { id: "m2", confirmed: true },
+        { id: "m3", confirmed: false },
+        { id: "m4", confirmed: true },
+        { id: "m5", confirmed: false },
+        { id: "m6", confirmed: false },
+      ],
+      joinRequests: [{ id: "jr1", name: "سارا", skills: "React, TypeScript", message: "علاقه زیادی به همکاری در بخش فرانت‌اند دارم.", contact: "sara@example.com" }]
+    };
+
+    const randomAvatar = (name) => {
+      const firstLetter = name ? name.charAt(0) : '؟';
+      const colors = ['e3b341', '34d399', 'f472b6', '60a5fa', 'c084fc', 'f87171'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      return `https://placehold.co/64x64/161b22/${color}?text=${encodeURIComponent(firstLetter)}`;
+    }
+    appData.team.forEach(m => {
+      const memberName = translations.fa.data.team[m.id].name;
+      if(!m.avatar) m.avatar = randomAvatar(memberName);
+    });
+
+    // --- GLOBAL STATE & I18N ---
+    let currentLang = 'fa';
+    let activeView = 'proposal';
+    let activeCharts = [];
+
+    const t = (key, ...args) => {
+      const keys = key.split('.');
+      let result = translations[currentLang];
+      for (const k of keys) {
+        result = result?.[k];
+      }
+      if (result === undefined) return key;
+
+      if (typeof result === 'function') {
+        return result(...args);
+      }
+      return result;
+    }
+
+    // --- GLOBAL ELEMENTS ---
+    const loginView = document.getElementById('view-login');
+    const mainApp = document.getElementById('main-app');
+    const contentArea = document.getElementById('content-area');
+    const modalContainer = document.getElementById('modal-container');
+    const sidebarEl = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileHeaderTitle = document.getElementById('mobile-header-title');
+    const loginCard = document.getElementById('login-card');
+    const htmlEl = document.documentElement;
+
+    // --- TEMPLATES (FULLY IMPLEMENTED) ---
+    const templates = {
+      login: () => `
+            <div class="text-center">
+                <i class="fas fa-rocket text-5xl text-violet-400"></i>
+                <h1 class="text-4xl font-black text-white mt-4">${t('appName')}</h1>
+                <p class="text-gray-400 mt-2">${t('appDescription')}</p>
+            </div>
+            <form id="login-form" class="space-y-6">
+                <input id="username" type="text" required value="demo" class="input-field w-full" placeholder="${t('usernamePlaceholder')}">
+                <input id="password" type="password" required value="1234" class="input-field w-full" placeholder="${t('passwordPlaceholder')}">
+                <button type="submit" class="w-full py-3 px-4 text-lg font-bold primary-btn rounded-lg">${t('loginButton')}</button>
+            </form>`,
+      sidebar: () => `
+            <div class="text-center mb-10 p-4">
+                <i class="fas fa-rocket text-4xl text-violet-400"></i>
+                <h1 class="text-2xl font-bold text-white mt-2">${t('sidebar.projectTitle')}</h1>
+            </div>
+            <nav class="flex-grow space-y-2">
+                ${['proposal', 'team', 'timeline', 'board', 'analysis', 'join', 'docs'].map(view => `
+                <a class="sidebar-link" data-action="go-to-view" data-view="${view}">
+                    <i class="fas ${{'proposal':'fa-file-alt', 'team':'fa-users', 'timeline':'fa-stream', 'board':'fa-th-large', 'analysis':'fa-chart-line', 'join':'fa-user-plus', 'docs':'fa-book'}[view]} fa-fw ${currentLang === 'fa' ? 'ml-3' : 'mr-3'}"></i>
+                    ${t(`sidebar.${view}`)}
+                </a>`).join('')}
+            </nav>
+            <div class="mt-auto pt-4 border-t border-gray-700">
+                <button data-action="switch-lang" class="sidebar-link w-full">
+                    <i class="fas fa-globe fa-fw ${currentLang === 'fa' ? 'ml-3' : 'mr-3'}"></i>
+                    ${t('switchToLang')}
+                </button>
+            </div>
+            <div class="text-center text-xs text-gray-500 mt-2 p-2">${t('finalVersion')}</div>`,
+      proposal: (data) => `
+            <h1 class="text-4xl font-black mb-8 text-white">${t('proposalPage.title')}: <span class="gradient-text">${t('appName')}</span></h1>
+            <div class="section-card">
+                <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-eye text-violet-400 ${currentLang === 'fa' ? 'ml-3' : 'mr-3'}"></i>${t('proposalPage.visionTitle')}</h2>
+                <p class="text-lg text-gray-300 leading-relaxed">${t('data.proposal.vision')}</p>
+            </div>
+            <div class="section-card">
+                <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-bullseye text-violet-400 ${currentLang === 'fa' ? 'ml-3' : 'mr-3'}"></i>${t('proposalPage.missionTitle')}</h2>
+                <p class="text-lg text-gray-300 leading-relaxed">${t('data.proposal.mission')}</p>
+            </div>
+            <div class="section-card">
+                <h2 class="text-2xl font-bold mb-6 text-center">${t('proposalPage.teamIntroTitle')}</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                ${data.team.map(m => {
+        const memberInfo = t(`data.team.${m.id}`);
+        return `
+                    <div class="member-card" data-action="open-member-modal" data-member-id="${m.id}">
+                        <img src="${m.avatar}" alt="Avatar" class="member-avatar">
+                        <h4 class="font-bold text-xl text-white">${memberInfo.name}</h4>
+                        <div class="mt-2 flex flex-wrap justify-center gap-1">
+                            ${memberInfo.roles.map(r => `<span class="role-tag role-tag-${r.tag}">${r.title}</span>`).join('')}
+                        </div>
+                    </div>`}).join('')}
+                </div>
+            </div>
+            <div class="section-card text-center">
+                <h2 class="text-2xl font-bold mb-4">${t('proposalPage.joinSectionTitle')}</h2>
+                <p class="text-gray-400 mb-6 max-w-2xl mx-auto">${t('proposalPage.joinSectionDesc')}</p>
+                <button data-action="go-to-view" data-view="join" class="primary-btn font-bold py-3 px-8 text-lg inline-flex items-center gap-3">
+                    <i class="fas ${currentLang === 'fa' ? 'fa-arrow-left' : 'fa-arrow-right'}"></i>
+                    <span>${t('proposalPage.joinButton')}</span>
+                </button>
+            </div>`,
+      team: (data) => `
+            <h1 class="text-4xl font-bold text-white mb-8">${t('teamPage.title')}</h1>
+            <div class="section-card">
+                <h2 class="text-2xl font-bold mb-6 text-center">${t('teamPage.membersTitle')}</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                ${data.team.map(m => {
+        const memberInfo = t(`data.team.${m.id}`);
+        return `
+                    <div class="member-card" data-action="open-member-modal" data-member-id="${m.id}">
+                        <img src="${m.avatar}" alt="Avatar" class="member-avatar">
+                        <h4 class="font-bold text-xl text-white">${memberInfo.name}</h4>
+                        <div class="mt-3 flex flex-wrap justify-center gap-2">
+                            ${memberInfo.roles.map(r => `<span class="role-tag role-tag-${r.tag}">${r.title}</span>`).join('')}
+                        </div>
+                    </div>`}).join('')}
+                </div>
+            </div>
+            <div class="section-card">
+                 <h2 class="text-3xl font-bold mb-8 text-center text-white">${t('teamPage.synergyMapTitle')}</h2>
+                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    ${['lead', 'backend', 'frontend', 'bot'].map(teamKey => {
+        const teamName = t(`teamPage.synergy${teamKey.charAt(0).toUpperCase() + teamKey.slice(1)}`);
+        const teamColor = {'lead': 'yellow', 'backend': 'green', 'frontend': 'blue', 'bot': 'pink'}[teamKey];
+        return `
+                        <div class="synergy-column">
+                            <h3 class="text-${teamColor}-400">${teamName}</h3>
+                            ${data.team.filter(m => t(`data.team.${m.id}`).roles.some(r => r.tag === teamKey)).map(m => {
+          const memberInfo = t(`data.team.${m.id}`);
+          return `
+                                <div class="synergy-person">
+                                    <img src="${m.avatar}" alt="Avatar">
+                                    <div><p class="font-bold text-white flex items-center">${memberInfo.name} ${memberInfo.roles.some(r => r.tag === 'lead') ? `<i class="fas fa-star text-yellow-400 ${currentLang === 'fa' ? 'mr-2' : 'ml-2'} text-xs"></i>` : ''}</p></div>
+                                </div>`
+        }).join('')}
+                        </div>
+                        `}).join('')}
+                 </div>
+            </div>`,
+      timeline: (data) => {
+        const viewingPhase = data.phases.find(p => p.id === data.settings.viewingPhaseId);
+        const viewingPhaseData = t(`data.phases.${viewingPhase.id}`);
+        const totalDuration = data.phases.reduce((sum, p) => sum + p.duration, 0);
+        const projectStartDate = new Date(data.phases[0].startDate).toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        const projectEndDate = new Date(data.phases[data.phases.length - 1].endDate).toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        return `
+            <h1 class="text-4xl font-bold text-white mb-8">${t('timelinePage.title')}</h1>
+            <div class="section-card">
+                <div class="timeline-container py-4">
+                    <div class="flex justify-between items-center text-sm text-gray-400 font-mono px-1 mb-2">
+                        <span>${projectStartDate}</span>
+                        <span>${projectEndDate}</span>
+                    </div>
+                    <div class="timeline-track w-full flex rounded-full h-6 bg-gray-900 overflow-hidden border border-gray-700">
+                        ${data.phases.map(p => `
+                            <div class="h-full cursor-pointer transition-all duration-300 bg-gradient-to-r from-${{'p1':'blue','p2':'pink','p3':'purple'}[p.id]}-500 to-${{'p1':'cyan','p2':'red','p3':'indigo'}[p.id]}-500 ${data.settings.viewingPhaseId === p.id ? 'ring-2 ring-white scale-105' : 'opacity-70'}"
+                                 style="width: ${(p.duration / totalDuration) * 100}%"
+                                 data-action="view-phase" data-phase-id="${p.id}" title="${t(`data.phases.${p.id}`).title}">
+                            </div>`).join('')}
+                    </div>
+                </div>
+                <div class="mt-8 pt-8 border-t border-gray-700">
+                    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                        <div>
+                            <h2 class="text-3xl font-black text-white">${viewingPhaseData.title}</h2>
+                        </div>
+                        ${viewingPhase.id === data.settings.activePhaseId
+                ? `<div class="font-bold text-green-400 bg-green-500/10 px-4 py-2 rounded-lg flex items-center gap-2"><i class="fas fa-check-circle"></i>${t('timelinePage.activePhase')}</div>`
+                : `<button data-action="set-active-phase" data-phase-id="${viewingPhase.id}" class="secondary-btn py-2 px-4 font-bold">${t('timelinePage.activatePhase')}</button>`
+        }
+                    </div>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="phase-info-card"><h3><i class="fas fa-bullseye text-violet-400 ${currentLang === 'fa' ? 'ml-2' : 'mr-2'}"></i>${t('timelinePage.mainGoal')}</h3><p class="text-gray-300 text-sm leading-relaxed">${viewingPhaseData.goal}</p></div>
+                        <div class="phase-info-card"><h3><i class="fas fa-box-open text-violet-400 ${currentLang === 'fa' ? 'ml-2' : 'mr-2'}"></i>${t('timelinePage.achievements')}</h3><ul class="space-y-2 text-sm">${viewingPhaseData.features.map(f => `<li>${f}</li>`).join('')}</ul></div>
+                        <div class="phase-info-card"><h3><i class="fas fa-clipboard-list text-violet-400 ${currentLang === 'fa' ? 'ml-2' : 'mr-2'}"></i>${t('timelinePage.keyScenarios')}</h3><ul class="space-y-2 text-sm">${viewingPhaseData.scenarios.map(s => `<li>${s}</li>`).join('')}</ul></div>
+                    </div>
+                     <div class="phase-info-card mt-6">
+                            <h3><i class="fas fa-calendar-week text-violet-400 ${currentLang === 'fa' ? 'ml-2' : 'mr-2'}"></i>${t('timelinePage.weeklySchedule')}</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                ${viewingPhaseData.weeks.map(w => `<div class="bg-gray-900/50 p-4 rounded-lg week-box"><h4 class="font-bold text-violet-300 mb-2">${t('timelinePage.week')} ${w.num}</h4><p class="text-sm text-gray-400">${w.desc}</p></div>`).join('')}
+                            </div>
+                        </div>
+                </div>
+            </div>`},
+      board: (data) => {
+        const activePhaseTitle = t(`data.phases.${data.settings.activePhaseId}`).title;
+        return `
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-white">${t('boardPage.title')}</h1>
+                    <p class="text-gray-400 mt-2">${t('boardPage.activePhase')} <span class="font-bold">${activePhaseTitle}</span></p>
+                </div>
+                <button data-action="open-add-task-modal" class="primary-btn font-bold py-2 px-4 flex items-center gap-2"><i class="fas fa-plus"></i>${t('boardPage.newTask')}</button>
+            </div>
+            <div class="kanban-board">
+            ${['todo', 'doing', 'done'].map(status => `
+                <div class="kanban-column" data-status="${status}">
+                    <h3 class="font-bold text-center mb-4 text-gray-400">${t(`boardPage.${status}`)} (${data.tasks.filter(tsk => tsk.status === status).length})</h3>
+                    <div class="tasks-container min-h-[300px] space-y-4">
+                    ${data.tasks.filter(tsk => tsk.status === status).map(tsk => {
+          const taskData = t(`data.tasks.${tsk.id}`);
+          const assigneeData = t(`data.team.${tsk.assignee_id}`);
+          return `
+                        <div class="kanban-card card-${tsk.team}" draggable="true" data-action="open-edit-task-modal" data-task-id="${tsk.id}">
+                            <p class="font-bold">${taskData.title}</p>
+                            <span class="text-sm text-gray-400">${assigneeData.name}</span>
+                        </div>`
+        }).join('')}
+                    </div>
+                </div>`).join('')}
+            </div>`},
+      analysis: (data) => {
+        const totalTasks = data.tasks.length;
+        const totalMembers = data.team.length;
+        const totalPhases = data.phases.length;
+        return `
+            <h1 class="text-4xl font-bold text-white mb-8">${t('analysisPage.title')}</h1>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+               <div class="lg:col-span-1 space-y-8">
+                     <div class="section-card">
+                        <h2 class="text-2xl font-bold mb-4 text-center">${t('analysisPage.overallStats')}</h2>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center bg-gray-900/50 p-3 rounded-lg"><span class="text-gray-400">${t('analysisPage.totalTasks')}</span><span class="font-bold text-2xl text-violet-400">${totalTasks}</span></div>
+                            <div class="flex justify-between items-center bg-gray-900/50 p-3 rounded-lg"><span class="text-gray-400">${t('analysisPage.teamMembers')}</span><span class="font-bold text-2xl text-violet-400">${totalMembers}</span></div>
+                            <div class="flex justify-between items-center bg-gray-900/50 p-3 rounded-lg"><span class="text-gray-400">${t('analysisPage.projectPhases')}</span><span class="font-bold text-2xl text-violet-400">${totalPhases}</span></div>
+                        </div>
+                    </div>
+                    <div class="section-card">
+                        <h2 class="text-2xl font-bold mb-4 text-center">${t('analysisPage.tasksByTeam')}</h2>
+                        <div class="h-64"><canvas id="tasks-by-team-chart"></canvas></div>
+                    </div>
+                </div>
+                <div class="lg:col-span-2 section-card">
+                    <h2 class="text-2xl font-bold mb-4 text-center">${t('analysisPage.tasksByStatus')}</h2>
+                    <div class="h-96"><canvas id="tasks-by-status-chart"></canvas></div>
+                </div>
+             </div>`},
+      join: (data) => `
+            <div class="max-w-4xl mx-auto">
+                <div class="section-card">
+                    <h2 class="text-2xl font-bold mb-6 text-center">${t('joinPage.formTitle')}</h2>
+                    <form id="join-request-form" class="space-y-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div><label class="block mb-2">${t('joinPage.fullName')}</label><input type="text" name="name" required class="input-field w-full"></div>
+                            <div><label class="block mb-2">${t('joinPage.contactInfo')}</label><input type="text" name="contact" required class="input-field w-full"></div>
+                        </div>
+                        <div><label class="block mb-2">${t('joinPage.mainSkills')}</label><input type="text" name="skills" required class="input-field w-full" placeholder="${t('joinPage.skillsPlaceholder')}"></div>
+                        <div><label class="block mb-2">${t('joinPage.yourMessage')}</label><textarea name="message" rows="4" class="input-field w-full"></textarea></div>
+                        <button type="submit" class="w-full primary-btn py-3 text-lg font-bold">${t('joinPage.submitRequest')}</button>
+                    </form>
+                </div>
+                <div class="section-card">
+                     <h2 class="text-2xl font-bold mb-6">${t('joinPage.pendingRequests')}</h2>
+                     <div class="space-y-4">
+                     ${data.joinRequests.map(r => `
+                         <div class="bg-[#0d1117] p-4 rounded-lg flex justify-between items-center">
+                             <div><p class="font-bold">${r.name}</p><p class="text-sm text-violet-400">${r.skills}</p></div>
+                             <div class="flex gap-2">
+                                 <button data-action="approve-request" data-request-id="${r.id}" class="bg-green-600 hover:bg-green-700 text-white p-2 rounded-lg"><i class="fas fa-check"></i></button>
+                                 <button data-action="reject-request" data-request-id="${r.id}" class="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg"><i class="fas fa-times"></i></button>
+                             </div>
+                         </div>`).join('') || `<p class="text-center text-gray-500">${t('joinPage.noRequests')}</p>`}
+                     </div>
+                 </div>
+            </div>`,
+      docs: () => {
+        const iconMargin = currentLang === 'fa' ? 'ml-3' : 'mr-3';
+        return `
+            <h1 class="text-4xl font-bold text-white mb-8">${t('docsPage.title')}</h1>
+            <div class="section-card">
+                <h2 class="text-3xl font-bold mb-4"><i class="fas fa-sitemap ${iconMargin} text-violet-400"></i>${t('docsPage.archTitle')}</h2>
+                <p class="text-gray-300 leading-relaxed">${t('data.docs.archP1')}</p>
+            </div>
+            <div class="section-card">
+                <h2 class="text-3xl font-bold mb-4"><i class="fas fa-cubes ${iconMargin} text-violet-400"></i>${t('docsPage.entitiesTitle')}</h2>
+                <ul class="list-disc list-inside space-y-3 text-gray-300">
+                    <li><strong>User:</strong> ${t('data.docs.entities.user')}</li>
+                    <li><strong>Team:</strong> ${t('data.docs.entities.team')}</li>
+                    <li><strong>Phase:</strong> ${t('data.docs.entities.phase')}</li>
+                    <li><strong>Task:</strong> ${t('data.docs.entities.task')}</li>
+                </ul>
+            </div>
+            <div class="section-card">
+                <h2 class="text-3xl font-bold mb-4"><i class="fas fa-user-astronaut ${iconMargin} text-violet-400"></i>${t('docsPage.userStoryTitle')}</h2>
+                <ol class="list-decimal list-inside space-y-3 text-gray-300">
+                    ${t('data.docs.userStory').map(item => `<li>${item}</li>`).join('')}
+                </ol>
+            </div>
+            <div class="section-card">
+                <h2 class="text-3xl font-bold mb-4"><i class="fas fa-terminal ${iconMargin} text-violet-400"></i>${t('docsPage.setupGuideTitle')}</h2>
+                <p class="text-gray-300 leading-relaxed">${t('data.docs.setupP1')}</p>
+                <h3 class="font-bold text-xl mt-4 mb-2">${t('docsPage.gitflowTitle')}</h3>
+                <p class="text-gray-300">${t('data.docs.gitflowP1')}</p>
+            </div>`},
+      memberDetailModal: (memberId, data) => {
+        const member = data.team.find(m => m.id === memberId);
+        if (!member) return '';
+        const memberInfo = t(`data.team.${member.id}`);
+        return `
+            <div class="modal-overlay active" data-action="close-modal-overlay">
+                <div class="modal-content">
+                    <button data-action="close-modal" class="absolute top-4 ${currentLang === 'fa' ? 'left-4' : 'right-4'} text-2xl text-gray-500 hover:text-white">&times;</button>
+                    <div class="text-center">
+                         <img src="${member.avatar}" alt="Avatar" class="w-24 h-24 rounded-full border-4 border-violet-500 mx-auto -mt-16">
+                        <h2 class="text-3xl font-bold text-white mt-4">${memberInfo.name}</h2>
+                        <div class="mt-3 flex flex-wrap justify-center gap-2">
+                            ${memberInfo.roles.map(r => `<span class="role-tag role-tag-${r.tag}">${r.title}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="font-bold text-xl mb-4 text-white">${t('memberModal.responsibilities')}</h3>
+                        <ul class="space-y-3 list-inside">
+                        ${memberInfo.responsibilities.map(resp => `<li class="flex items-start"><i class="fas fa-check-double text-violet-400 mt-1 ${currentLang === 'fa' ? 'ml-3' : 'mr-3'}"></i><span class="text-gray-300">${resp}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                     <div class="mt-8">
+                         ${!member.confirmed ? `<button data-action="confirm-role" data-member-id="${member.id}" class="w-full primary-btn font-bold py-2">${t('memberModal.confirmRole')}</button>` : `<p class="text-center font-bold text-green-400"><i class="fas fa-shield-alt"></i> ${t('memberModal.roleConfirmed')}</p>`}
+                     </div>
+                </div>
+            </div>`;
+      },
+      addTaskModal: (data) => `
+            <div class="modal-overlay active" data-action="close-modal-overlay">
+                <div class="modal-content">
+                    <h2 class="text-2xl font-bold mb-4">${t('addTaskModal.title')}</h2>
+                    <form id="add-task-form" class="space-y-4">
+                        <input type="text" name="title" required class="input-field w-full" placeholder="${t('addTaskModal.taskTitle')}">
+                        <textarea name="description" rows="3" class="input-field w-full" placeholder="${t('addTaskModal.description')}"></textarea>
+                        <select name="assignee_id" class="input-field w-full">${data.team.map(m => `<option value="${m.id}">${t(`data.team.${m.id}`).name}</option>`).join('')}</select>
+                        <select name="team" class="input-field w-full">${t('analysisPage.teamLabels').map((label, i) => `<option value="${['backend', 'frontend', 'bot', 'design'][i]}">${label}</option>`).join('')}</select>
+                        <button type="submit" class="w-full primary-btn py-2">${t('addTaskModal.save')}</button>
+                    </form>
+                </div>
+            </div>`,
+      editTaskModal: (taskId, data) => {
+        const task = data.tasks.find(t => t.id === taskId);
+        if (!task) return '';
+        const taskInfo = t(`data.tasks.${task.id}`);
+        return `
+            <div class="modal-overlay active" data-action="close-modal-overlay">
+                <div class="modal-content">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold">${t('editTaskModal.title')}</h2>
+                        <button data-action="close-modal" class="text-2xl">&times;</button>
+                    </div>
+                    <form id="edit-task-form" data-task-id="${taskId}" class="space-y-4">
+                        <div><label class="block mb-2 text-sm">${t('editTaskModal.taskTitleLabel')}</label><input type="text" name="title" value="${taskInfo.title}" class="input-field w-full"></div>
+                        <div><label class="block mb-2 text-sm">${t('editTaskModal.descriptionLabel')}</label><textarea name="description" rows="3" class="input-field w-full">${taskInfo.description || ''}</textarea></div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div><label class="block mb-2 text-sm">${t('editTaskModal.assigneeLabel')}</label><select name="assignee_id" class="input-field w-full">${data.team.map(m => `<option value="${m.id}" ${task.assignee_id === m.id ? 'selected' : ''}>${t(`data.team.${m.id}`).name}</option>`).join('')}</select></div>
+                            <div><label class="block mb-2 text-sm">${t('editTaskModal.statusLabel')}</label><select name="status" class="input-field w-full">
+                                <option value="todo" ${task.status === 'todo' ? 'selected':''}>${t('boardPage.todo')}</option>
+                                <option value="doing" ${task.status === 'doing' ? 'selected':''}>${t('boardPage.doing')}</option>
+                                <option value="done" ${task.status === 'done' ? 'selected':''}>${t('boardPage.done')}</option>
+                            </select></div>
+                        </div>
+                        <button type="submit" class="w-full py-3 text-lg font-bold primary-btn rounded-lg">${t('editTaskModal.saveChanges')}</button>
+                    </form>
+                </div>
+            </div>`;
+      },
+    };
+
+    // --- RENDER & LOGIC FUNCTIONS ---
+
+    const setLanguage = (lang) => {
+      currentLang = lang;
+      htmlEl.lang = lang;
+      htmlEl.dir = lang === 'fa' ? 'rtl' : 'ltr';
+
+      document.title = t('appName');
+
+      // Ensure correct sidebar state for mobile on language switch
+      if (window.innerWidth < 768) {
+        sidebarEl.classList.add(currentLang === 'fa' ? 'translate-x-full' : '-translate-x-full', 'transform');
+        sidebarEl.classList.remove(currentLang === 'fa' ? '-translate-x-full' : 'translate-x-full');
+      } else {
+        sidebarEl.classList.remove('translate-x-full', '-translate-x-full');
+      }
+
+      renderAll();
+    };
+
+    const renderAll = () => {
+      if (!mainApp.classList.contains('hidden')) {
+        // Re-render sidebar and current view
+        sidebarEl.innerHTML = templates.sidebar();
+        switchView(activeView, true);
+      } else {
+        // Render login page
+        loginCard.innerHTML = templates.login();
+      }
+    };
+
+    const switchView = (viewName, forceRender = false) => {
+      if (!viewName || (activeView === viewName && !forceRender)) return;
+
+      activeView = viewName;
+
+      // Update active link in sidebar
+      document.querySelectorAll('.sidebar-link[data-view]').forEach(link => {
+        link.classList.toggle('active', link.dataset.view === viewName);
+      });
+
+      mobileHeaderTitle.textContent = t(`sidebar.${viewName}`);
+
+      document.querySelectorAll('.view-container').forEach(view => {
+        view.classList.toggle('hidden', view.id !== `view-${viewName}`);
+      });
+
+      const template = templates[viewName];
+      if (template) {
+        const viewElement = document.getElementById(`view-${viewName}`);
+        activeCharts.forEach(chart => chart.destroy());
+        activeCharts = [];
+        viewElement.innerHTML = template(appData);
+
+        if (viewName === 'analysis') {
+          renderAnalysisCharts();
+        }
+      }
+
+      contentArea.scrollTop = 0;
+
+      if (window.innerWidth < 768) {
+        sidebarEl.classList.add(currentLang === 'fa' ? 'translate-x-full' : '-translate-x-full');
+      }
+    };
+
+    const renderAnalysisCharts = () => {
+      const tasksByStatusCtx = document.getElementById('tasks-by-status-chart')?.getContext('2d');
+      const tasksByTeamCtx = document.getElementById('tasks-by-team-chart')?.getContext('2d');
+      if (!tasksByStatusCtx || !tasksByTeamCtx) return;
+
+      const statusCounts = appData.tasks.reduce((acc, task) => { acc[task.status] = (acc[task.status] || 0) + 1; return acc; }, {});
+      const teamCounts = appData.tasks.reduce((acc, task) => { acc[task.team] = (acc[task.team] || 0) + 1; return acc; }, {});
+
+      activeCharts.push(new Chart(tasksByStatusCtx, {
+        type: 'doughnut',
+        data: { labels: t('analysisPage.statusLabels'), datasets: [{ data: [statusCounts.done || 0, statusCounts.doing || 0, statusCounts.todo || 0], backgroundColor: ['#238636', '#58a6ff', '#7d8590'], borderColor: 'var(--bg-tertiary)', borderWidth: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: 'var(--text-primary)', font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } } } } }
+      }));
+
+      activeCharts.push(new Chart(tasksByTeamCtx, {
+        type: 'bar',
+        data: { labels: t('analysisPage.teamLabels'), datasets: [{ label: t('analysisPage.taskCount'), data: [teamCounts.backend || 0, teamCounts.frontend || 0, teamCounts.bot || 0, teamCounts.design || 0], backgroundColor: ['#34d399', '#60a5fa', '#f472b6', '#c084fc'], borderRadius: 5 }] },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', scales: { y: { ticks: { color: 'var(--text-secondary)', font: { family: currentLang === 'fa' ? 'Vazirmatn' : 'Inter' } } }, x: { ticks: { color: 'var(--text-secondary)' }, grid: { color: 'var(--border-color)' } } }, plugins: { legend: { display: false } } }
+      }));
+    };
+
+    function initMainApp() {
+      mainApp.classList.remove('hidden');
+      loginView.classList.add('hidden');
+      appData.settings.viewingPhaseId = appData.settings.activePhaseId;
+      renderAll();
+    }
+
+    // --- EVENT LISTENERS ---
+
+    document.body.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const { action, view, taskId, memberId, phaseId, requestId } = target.dataset;
+
+      const actions = {
+        'switch-lang': () => setLanguage(currentLang === 'fa' ? 'en' : 'fa'),
+        'go-to-view': () => switchView(view),
+        'close-modal': () => modalContainer.innerHTML = '',
+        'close-modal-overlay': (e) => { if (e.target.classList.contains('modal-overlay')) modalContainer.innerHTML = ''; },
+        'open-add-task-modal': () => modalContainer.innerHTML = templates.addTaskModal(appData),
+        'open-edit-task-modal': () => modalContainer.innerHTML = templates.editTaskModal(taskId, appData),
+        'open-member-modal': () => modalContainer.innerHTML = templates.memberDetailModal(memberId, appData),
+        'view-phase': () => { appData.settings.viewingPhaseId = phaseId; renderAll(); },
+        'set-active-phase': () => { appData.settings.activePhaseId = phaseId; appData.settings.viewingPhaseId = phaseId; renderAll(); },
+        'confirm-role': () => { const member = appData.team.find(m => m.id === memberId); if(member) member.confirmed = true; modalContainer.innerHTML = ''; renderAll(); },
+        'approve-request': () => {
+          const reqIndex = appData.joinRequests.findIndex(r => r.id === requestId);
+          if (reqIndex > -1) {
+            const req = appData.joinRequests.splice(reqIndex, 1)[0];
+            const newMemberId = `m${Date.now()}`;
+            appData.team.push({id: newMemberId, confirmed: false, avatar: randomAvatar(req.name) });
+            translations.fa.data.team[newMemberId] = { name: req.name, roles: [{title: "عضو جدید", tag: 'frontend'}], responsibilities: ["همکاری در توسعه"] };
+            translations.en.data.team[newMemberId] = { name: req.name, roles: [{title: "New Member", tag: 'frontend'}], responsibilities: ["Contribute to development"] };
+            renderAll();
+          }
+        },
+        'reject-request': () => { appData.joinRequests = appData.joinRequests.filter(r => r.id !== requestId); renderAll(); },
+      };
+
+      if (actions[action]) actions[action](e);
+    });
+
+    // Form Submissions
+    document.body.addEventListener('submit', e => {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      if (form.id === 'login-form') {
+        if (true || data.username === 'demo' && data.password === '1234') initMainApp();
+        else alert(currentLang === 'fa' ? 'نام کاربری یا رمز عبور اشتباه است.' : 'Incorrect username or password.');
+      } else if (form.id === 'add-task-form') {
+        const newTaskId = `t${Date.now()}`;
+        appData.tasks.push({ id: newTaskId, status: 'todo', phaseId: appData.settings.activePhaseId, ...data });
+        translations.fa.data.tasks[newTaskId] = { title: data.title, description: data.description };
+        translations.en.data.tasks[newTaskId] = { title: data.title, description: data.description };
+        modalContainer.innerHTML = '';
+        renderAll();
+      } else if (form.id === 'edit-task-form') {
+        const taskId = form.dataset.taskId;
+        const taskIndex = appData.tasks.findIndex(t => t.id === taskId);
+        if (taskIndex > -1) {
+          appData.tasks[taskIndex] = { ...appData.tasks[taskIndex], assignee_id: data.assignee_id, status: data.status, team: t(`data.team.${data.assignee_id}`).roles[0].tag };
+          translations.fa.data.tasks[taskId] = { title: data.title, description: data.description };
+          translations.en.data.tasks[taskId] = { title: data.title, description: data.description };
+        }
+        modalContainer.innerHTML = '';
+        renderAll();
+      } else if (form.id === 'join-request-form') {
+        appData.joinRequests.push({id: `jr${Date.now()}`, ...data});
+        form.reset();
+        alert(t('joinPage.requestSuccess'));
+        renderAll();
+      }
+    });
+
+    // Drag and Drop for Kanban
+    let draggedTaskId = null;
+    document.body.addEventListener('dragstart', e => {
+      const card = e.target.closest('.kanban-card');
+      if (card) { draggedTaskId = card.dataset.taskId; setTimeout(() => card.classList.add('opacity-50'), 0); }
+    });
+    document.body.addEventListener('dragend', e => {
+      const card = e.target.closest('.kanban-card');
+      if (card) card.classList.remove('opacity-50');
+    });
+    document.body.addEventListener('dragover', e => { e.preventDefault(); });
+    document.body.addEventListener('drop', e => {
+      e.preventDefault();
+      const column = e.target.closest('.kanban-column');
+      if (column && draggedTaskId) {
+        const task = appData.tasks.find(t => t.id === draggedTaskId);
+        if (task && task.status !== column.dataset.status) {
+          task.status = column.dataset.status;
+          renderAll();
+        }
+      }
+    });
+
+    // Mobile menu toggle
+    menuToggle.addEventListener('click', () => {
+      sidebarEl.classList.toggle(currentLang === 'fa' ? 'translate-x-full' : '-translate-x-full');
+    });
+
+    // --- START THE APP ---
+    setLanguage('fa'); // Start with Persian
+
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پروژه‌های ما</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="public/index.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="public/css2.css?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="public/css2.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="public/panel/assets/css/main.css">
+    <link rel="stylesheet" href="public/panel/assets/css/themes.css">
+    <link rel="stylesheet" href="public/panel/assets/css/showcase.css">
+</head>
+<body class="theme-showcase">
+<div id="background-wrap"></div>
+<div class="showcase-container">
+    <header class="showcase-header">
+        <i class="fas fa-meteor fa-3x text-white"></i>
+        <h1 class="text-5xl font-black mt-6">با هم به سوی آینده قدم میزنیم</h1>
+        <p class="text-xl mt-6 text-gray-400">پروژه‌های نوآورانه ما را کشف کرده و به تیم‌های هم‌قدم بپیوندید.</p>
+    </header>
+
+    <div id="projects-grid" class="projects-grid">
+        <!-- کارت‌های پروژه به صورت داینامیک اینجا قرار می‌گیرند -->
+    </div>
+
+    <div class="login-prompt">
+        <p class="py-1">
+            عضو تیم هستید؟
+            <a href="/" class="font-bold hover:underline">وارد پنل مدیریت شوید</a>
+        </p>
+    </div>
+</div>
+
+<script src="public/panel/assets/js/data.js"></script>
+<script src="public/panel/assets/js/main.js?tt"></script>
+<script>
+
+    // --- Logic specific to the showcase page ---
+    document.addEventListener('DOMContentLoaded', async () => {
+        const grid = document.getElementById('projects-grid');
+        if (!grid) return;
+
+        const projects = (await apiFetch('/api/public-projects')).projects;
+
+        let cardsHtml = '';
+
+        for (const project of projects) {
+            // Note: The accent color is dynamically set from the theme variables in CSS
+            project.logo = `https://placehold.co/100x100/72f/fff?text=${(project.content.en.appName || 'H').substring(0,1)}`;
+
+            cardsHtml += `
+                    <a href="/join-request?id=${project.id}" class="project-card">
+                        <div class="card-border"></div>
+                        <div class="card-content">
+                            <img src="${project.logo}" alt="${project.content.fa.appName}" class="project-logo">
+                            <h3 class="project-name">${project.content.fa.appName}</h3>
+                            <p class="project-tagline">${project.content.fa.appDescription}</p>
+                        </div>
+                    </a>
+                `;
+        }
+
+        // "Add New Project" card
+        cardsHtml += `
+                <a href="/project-request" class="project-card new-project-card">
+                     <div class="card-border"></div>
+                     <div class="card-content">
+                        <div class="plus-icon"><i class="fas fa-plus"></i></div>
+                        <h3 class="project-name">پروژه جدیدی ثبت کنید</h3>
+                        <p class="project-tagline">ایده خود را با ما به اشتراک بگذارید.</p>
+                    </div>
+                </a>
+            `;
+
+        grid.innerHTML = cardsHtml;
+    });
+</script>
+</body>
+</html>

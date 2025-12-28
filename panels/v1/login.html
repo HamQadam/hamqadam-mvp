@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود اعضا - هم‌قدم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/themes.css">
+</head>
+<body class="theme-dark flex items-center justify-center min-h-screen p-4">
+<div id="background-wrap">
+    <div class="ball ball-1"></div>
+    <div class="ball ball-2"></div>
+    <div class="ball ball-3"></div>
+</div>
+
+<div class="w-full max-w-md p-8 space-y-8 bg-secondary-translucent backdrop-blur-xl rounded-2xl shadow-2xl border border-border-color z-10">
+    <div class="text-center">
+        <i class="fas fa-rocket text-5xl text-violet-400"></i>
+        <h1 class="text-4xl font-black text-primary mt-4">ورود به پنل مدیریت</h1>
+        <p class="text-secondary mt-2">خوشحالیم که برگشتی!</p>
+    </div>
+    <form id="login-form" class="space-y-6">
+        <div>
+            <label for="username" class="block mb-2 text-sm font-medium text-secondary">نام کاربری</label>
+            <input id="username" type="text" required value="demo" class="input-field w-full p-3 bg-tertiary">
+        </div>
+        <div>
+            <label for="password" class="block mb-2 text-sm font-medium text-secondary">رمز عبور</label>
+            <input id="password" type="password" required value="1234" class="input-field w-full p-3 bg-tertiary">
+        </div>
+        <button type="submit" class="w-full primary-btn text-lg">ورود</button>
+    </form>
+    <div class="text-center text-sm text-secondary">
+        <a href="index.html" class="hover:underline">بازگشت به صفحه اصلی</a>
+    </div>
+</div>
+
+<script>
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+
+        // Simple mock authentication
+        if (user === 'demo' && pass === '1234') {
+            // Redirect to dashboard
+            window.location.href = 'dashboard/index.html';
+        } else {
+            alert('نام کاربری یا رمز عبور اشتباه است.');
+        }
+    });
+</script>
+</body>
+</html>

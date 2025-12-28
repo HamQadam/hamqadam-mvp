@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پلتفرم مدیریت پروژه هم‌قدم</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for Analysis Page -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Styles -->
+  <style>
+    :root {
+      --bg-primary: #010409;
+      --bg-secondary: #0d1117;
+      --bg-tertiary: #161b22;
+      --border-color: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #7d8590;
+      --accent-primary: #bf8bff;
+      --accent-secondary: #72f;
+    }
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      scroll-behavior: smooth;
+      overflow: hidden;
+    }
+    /* Animated Mesh Gradient Background */
+    #background-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .ball {
+      position: absolute;
+      border-radius: 100%;
+      opacity: 0.2;
+      filter: blur(80px);
+      animation: move-ball 25s infinite alternate;
+    }
+    .ball-1 { background: #58a6ff; width: 300px; height: 300px; top: 10%; left: 10%; }
+    .ball-2 { background: #db61a2; width: 400px; height: 400px; top: 60%; left: 70%; animation-duration: 30s; }
+    .ball-3 { background: #d2a8ff; width: 250px; height: 250px; top: 40%; left: 40%; animation-duration: 20s; }
+    @keyframes move-ball {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(100px, -100px) scale(1.2); }
+    }
+
+    /* Core Components */
+    .sidebar { transition: transform 0.3s ease-in-out; background-color: rgba(22, 27, 34, 0.7); border-left: 1px solid var(--border-color); backdrop-filter: blur(12px); }
+    .sidebar-link { display: flex; align-items: center; padding: 0.75rem 1rem; border-radius: 0.5rem; transition: all 0.2s; font-weight: 500; cursor: pointer; white-space: nowrap; border: 1px solid transparent; }
+    .sidebar-link:hover { background-color: rgba(191, 139, 255, 0.1); border-color: rgba(191, 139, 255, 0.3); transform: translateY(-2px); }
+    .sidebar-link.active { background-color: var(--accent-secondary); color: white; box-shadow: 0 0 15px rgba(114, 47, 255, 0.5); }
+    .section-card { background-color: rgba(22, 27, 34, 0.8); border: 1px solid var(--border-color); border-radius: 1.5rem; padding: 2.5rem; margin-bottom: 2.5rem; backdrop-filter: blur(10px); }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 50; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; backdrop-filter: blur(5px); }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-content { background-color: rgba(22, 27, 34, 0.9); padding: 2rem; border-radius: 1rem; width: 90%; max-width: 600px; transform: scale(0.95); transition: transform 0.3s ease; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.5);}
+    .modal-overlay.active .modal-content { transform: scale(1); }
+    .primary-btn { background-color: var(--accent-secondary); color: white; transition: all 0.2s; box-shadow: 0 0 15px rgba(114, 47, 255, 0.5); border-radius: 0.5rem; }
+    .primary-btn:hover { background-color: #8b5cf6; box-shadow: 0 0 25px rgba(114, 47, 255, 0.8); transform: translateY(-2px); }
+    .secondary-btn { background-color: #21262d; border: 1px solid var(--border-color); color: var(--text-primary); transition: all 0.2s; border-radius: 0.5rem;}
+    .secondary-btn:hover { background-color: #30363d; border-color: #8b949e; }
+    .input-field { background-color: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.75rem 1rem; color: var(--text-primary); transition: border-color 0.2s, box-shadow 0.2s; }
+    .input-field:focus { outline: none; border-color: var(--accent-secondary); box-shadow: 0 0 0 3px rgba(114, 47, 255, 0.3); }
+    .gradient-text { background: linear-gradient(to right, #58a6ff, #d2a8ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* Team Page */
+    .member-card { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem; text-align: center; transition: all 0.3s ease; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+    .member-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); border-color: var(--accent-primary); }
+    .member-avatar { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1rem; object-fit: cover; border: 3px solid var(--border-color); }
+    .role-tag { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; border: 1px solid; }
+    .role-tag-lead { border-color: #e3b341; color: #e3b341; background-color: rgba(227, 179, 65, 0.1); }
+    .role-tag-backend { border-color: #34d399; color: #34d399; background-color: rgba(52, 211, 153, 0.1); }
+    .role-tag-frontend { border-color: #60a5fa; color: #60a5fa; background-color: rgba(96, 165, 250, 0.1); }
+    .role-tag-design { border-color: #c084fc; color: #c084fc; background-color: rgba(192, 132, 252, 0.1); }
+    .role-tag-bot { border-color: #f472b6; color: #f472b6; background-color: rgba(244, 114, 182, 0.1); }
+    .synergy-column { background-color: rgba(13, 17, 23, 0.5); border-radius: 0.75rem; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .synergy-column h3 { border-bottom: 2px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1rem; font-weight: 700; }
+    .synergy-person { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; border-radius: 0.5rem; }
+    .synergy-person img { width: 32px; height: 32px; border-radius: 50%; }
+
+    /* Kanban Board */
+    .kanban-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+    .kanban-column { background-color: rgba(13, 17, 23, 0.5); border-radius: 1rem; padding: 1rem; border: 1px solid var(--border-color); transition: background-color 0.2s; }
+    .kanban-column.drag-over { background-color: rgba(191, 139, 255, 0.1); }
+    .kanban-card { background: var(--bg-tertiary); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem; border-right: 4px solid; cursor: grab; transition: all 0.2s; }
+    .kanban-card:active { cursor: grabbing; }
+    .kanban-card.dragging { opacity: 0.5; transform: scale(0.95); }
+    .card-backend { border-color: #238636; } .card-frontend { border-color: #58a6ff; } .card-bot { border-color: #db61a2; } .card-design { border-color: #d2a8ff; }
+
+    /* Timeline Page */
+    .timeline-track { display: flex; height: 20px; background-color: var(--bg-primary); border-radius: 10px; overflow: hidden; border: 1px solid var(--border-color); width: 100%; }
+    .timeline-progress-segment { height: 100%; transition: all 0.4s ease; cursor: pointer; position: relative; background-size: 20px 20px; }
+    .timeline-progress-segment:hover { transform: scaleY(1.3); filter: brightness(1.3); }
+    .phase-p1 { background-image: repeating-linear-gradient(45deg, #58a6ff 0, #58a6ff 2px, transparent 2px, transparent 10px); }
+    .phase-p2 { background-image: repeating-linear-gradient(45deg, #db61a2 0, #db61a2 2px, transparent 2px, transparent 10px); }
+    .phase-p3 { background-image: repeating-linear-gradient(45deg, #d2a8ff 0, #d2a8ff 2px, transparent 2px, transparent 10px); }
+    .timeline-labels { display: flex; margin-top: 1rem; }
+    .timeline-label { text-align: center; color: var(--text-secondary); font-size: 0.8rem; font-weight: 500; }
+    .timeline-label.active-label { color: var(--text-primary); font-weight: 700; }
+    .phase-info-card { background: var(--bg-tertiary); border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--border-color); }
+    .phase-info-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; }
+    .phase-info-card ul li { position: relative; padding-right: 1.25rem; }
+    .phase-info-card ul li::before { content: '✓'; position: absolute; right: 0; color: var(--accent-primary); }
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 0.75rem; }
+    .week-box { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 0.75rem; text-align: center; font-weight: 700; }
+  </style>
+</head>
+<body class="bg-gray-900">
+<div id="background-wrap">
+  <div class="ball ball-1"></div>
+  <div class="ball ball-2"></div>
+  <div class="ball ball-3"></div>
+</div>
+
+<!-- Login View -->
+<div id="view-login" class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md p-8 space-y-8 bg-[#161b22] rounded-2xl shadow-2xl border border-[#30363d]">
+    <div class="text-center">
+      <i class="fas fa-rocket text-5xl text-violet-400"></i>
+      <h1 class="text-4xl font-black text-white mt-4">هم‌قدم</h1>
+      <p class="text-gray-400 mt-2">پلتفرم مدیریت و توسعه پروژه شما</p>
+    </div>
+    <form id="login-form" class="space-y-6">
+      <input id="username" type="text" required value="demo" class="input-field w-full" placeholder="نام کاربری (demo)">
+      <input id="password" type="password" required value="1234" class="input-field w-full" placeholder="رمز عبور (1234)">
+      <button type="submit" class="w-full py-3 px-4 text-lg font-bold primary-btn rounded-lg">ورود به پلتفرم</button>
+    </form>
+  </div>
+</div>
+
+<!-- Main App View (Initially Hidden) -->
+<div id="main-app" class="hidden flex h-screen">
+  <aside id="sidebar" class="w-64 sidebar p-4 flex-shrink-0 flex flex-col z-40 fixed md:relative -translate-x-full md:translate-x-0 h-full">
+    <div class="text-center mb-10 p-4">
+      <i class="fas fa-rocket text-4xl text-violet-400"></i>
+      <h1 class="text-2xl font-bold text-white mt-2">پروژه هم‌قدم</h1>
+    </div>
+    <nav class="flex-grow space-y-2">
+      <a class="sidebar-link active" data-view="proposal"><i class="fas fa-file-alt fa-fw ml-3"></i>پروپوزال محصول</a>
+      <a class="sidebar-link" data-view="team"><i class="fas fa-users fa-fw ml-3"></i>تیم پروژه</a>
+      <a class="sidebar-link" data-view="timeline"><i class="fas fa-stream fa-fw ml-3"></i>تایم‌لاین و فازها</a>
+      <a class="sidebar-link" data-view="board"><i class="fas fa-th-large fa-fw ml-3"></i>بورد تسک‌ها</a>
+      <a class="sidebar-link" data-view="analysis"><i class="fas fa-chart-line fa-fw ml-3"></i>تحلیل وضعیت</a>
+      <a class="sidebar-link" data-view="join"><i class="fas fa-user-plus fa-fw ml-3"></i>درخواست عضویت</a>
+      <a class="sidebar-link" data-view="docs"><i class="fas fa-book fa-fw ml-3"></i>مستندات سیستم</a>
+    </nav>
+    <div class="text-center text-xs text-gray-500 mt-4 p-4">نسخه نهایی</div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="md:hidden p-4 bg-[#161b22]/80 backdrop-blur-sm sticky top-0 z-30 flex justify-between items-center border-b border-[#30363d]">
+      <h1 id="mobile-header-title" class="text-lg font-bold text-white"></h1>
+      <button id="menu-toggle" class="text-white text-xl p-2"><i class="fas fa-bars"></i></button>
+    </header>
+    <main id="content-area" class="p-4 md:p-8 overflow-y-auto flex-1">
+      <div id="view-proposal" class="view-container"></div>
+      <div id="view-team" class="view-container hidden"></div>
+      <div id="view-timeline" class="view-container hidden"></div>
+      <div id="view-board" class="view-container hidden"></div>
+      <div id="view-analysis" class="view-container hidden"></div>
+      <div id="view-join" class="view-container hidden"></div>
+      <div id="view-docs" class="view-container hidden"></div>
+    </main>
+  </div>
+</div>
+
+<div id="modal-container"></div>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // --- MOCK DATABASE (Complete Data) ---
+    const appData = {
+      settings: {
+        activePhaseId: "p1",
+        viewingPhaseId: "p1"
+      },
+      proposal: {
+        vision: "هم‌قدم، بستری برای پرورش همکاری، تسهیل شکل‌گیری و پیشرفت کار تیمی، و فراهم آوردن محیطی برای ارائه، کشف و توسعه ایده‌ها، پروژه‌ها و محصولات است.",
+        mission: "هدف اصلی، ساخت یک پلتفرم آنلاین است که در آن افراد بتوانند تیم تشکیل دهند، پروژه‌ها را آغاز و مدیریت کنند، دانش خود را به اشتراک بگذارند و مسیر یادگیری و حرفه‌ای خود را پیش ببرند.",
+        features: [
+          { name: "سیستم مرکزی قدرتمند", desc: "یک هسته با Spring Boot که تمام منطق تجاری، داده‌ها و API ها را مدیریت می‌کند.", icon: "fa-server" },
+          { name: "رابط کاربری وب مدرن", desc: "یک وبسایت با Next.js برای ارائه محتوا، وبلاگ، پروفایل‌ها و پنل‌های مدیریتی.", icon: "fa-desktop" },
+          { name: "ربات تلگرام هوشمند", desc: "یک ربات پایتون به عنوان نقطه اصلی تعامل کاربران در تلگرام برای انجام اکثر عملیات‌ها.", icon: "fa-robot" },
+          { name: "پروتکل تعاملی SVO", desc: "تمام تعاملات بر اساس مدل Subject-Verb-Object برای شفافیت و استانداردسازی طراحی شده‌اند.", icon: "fa-project-diagram" }
+        ]
+      },
+      phases: [
+        { id: "p1", title: "فاز ۱: محصول اولیه (MVP)", duration: 4, startDate: "۱ خرداد ۱۴۰۳", endDate: "۳۱ خرداد ۱۴۰۳", goal: "ایجاد یک هسته پایدار با قابلیت‌های اصلی برای جذب کاربران اولیه و تست مفروضات.", weeks: [1,2,3,4], features: ["احراز هویت کامل", "مدیریت پروفایل کاربری", "ایجاد و مدیریت تیم", "ساخت و انتشار پست"], scenarios: ["کاربر از طریق ربات تلگرام ثبت‌نام می‌کند.", "کاربر یک تیم جدید می‌سازد و دوستش را دعوت می‌کند."] },
+        { id: "p2", title: "فاز ۲: ویژگی‌های تعاملی", duration: 3, startDate: "۱ تیر ۱۴۰۳", endDate: "۲۱ تیر ۱۴۰۳", goal: "افزایش تعاملات درون‌برنامه‌ای و تکمیل ابزارهای همکاری.", weeks: [5,6,7], features: ["سیستم کامنت و نوتیفیکیشن", "مدیریت پروژه و تسک", "سیستم روتین‌ها"], scenarios: ["یک عضو برای پستی کامنت می‌گذارد.", "مدیر پروژه برای اعضا تسک تعریف می‌کند."] },
+        { id: "p3", title: "فاز ۳: جامعه‌سازی", duration: 2, startDate: "۲۲ تیر ۱۴۰۳", endDate: "۵ مرداد ۱۴۰۳", goal: "تبدیل پلتفرم به یک اکوسیستم پویا و جذب کاربران بیشتر.", weeks: [8,9], features: ["جستجوی پیشرفته", "گیمیفیکیشن و پروفایل عمومی", "داشبوردهای تحلیلی"], scenarios: ["یک کاربر بر اساس مهارت، کاربران دیگر را جستجو می‌کند.", "یک سیستم امتیازدهی برای تشویق اعضا فعال پیاده‌سازی می‌شود."] }
+      ],
+      tasks: [
+        { id: "t1", title: "پیاده‌سازی API احراز هویت", assignee: "امیر", status: "done", team: "backend", phaseId: "p1" },
+        { id: "t2", title: "طراحی UI Kit در Figma", assignee: "ایمان", status: "done", team: "design", phaseId: "p1" },
+        { id: "t3", title: "پیاده‌سازی صفحات ورود", assignee: "محمدرضا", status: "doing", team: "frontend", phaseId: "p1" },
+        { id: "t4", title: "دستور /start در ربات", assignee: "علی", status: "doing", team: "bot", phaseId: "p1" },
+        { id: "t5", title: "CRUD API برای تیم", assignee: "امیر", status: "todo", team: "backend", phaseId: "p1"},
+        { id: "t6", title: "دستور hq create team در ربات", description: "امکان ساخت تیم جدید از طریق کامند در ربات تلگرام.", assignee: "محمد", status: "todo", team: "bot", phaseId: "p1", week: 2 },
+      ],
+      team: [
+        { id: "m1", name: "مهدی", confirmed: true, roles: [{title: "رهبر تیم", tag: "lead"}, {title: "توسعه‌دهنده بک‌اند", tag: "backend"}], responsibilities: ["معماری و توسعه زیرساخت بک‌اند", "مدیریت کلی تیم و پروژه", "تصمیم‌گیری‌های فنی نهایی", "هماهنگی بین تیم‌ها"] },
+        { id: "m2", name: "امیر", confirmed: true, roles: [{title: "توسعه‌دهنده بک‌اند", tag: "backend"}], responsibilities: ["توسعه APIهای اصلی سیستم", "مدیریت و طراحی دیتابیس", "اطمینان از پایداری و امنیت سرویس‌ها"] },
+        { id: "m3", name: "محمدرضا", confirmed: false, roles: [{title: "رهبر فرانت‌اند", tag: "lead"}, {title: "توسعه‌دهنده فرانت‌اند", tag: "frontend"}], responsibilities: ["رهبری تیم فرانت‌اند", "معماری کامپوننت‌های React", "اتصال به APIهای بک‌اند", "بازبینی کد اعضای تیم فرانت"] },
+        { id: "m4", name: "ایمان", confirmed: true, roles: [{title: "طراح UI/UX", tag: "design"}, {title: "توسعه‌دهنده فرانت‌اند", tag: "frontend"}], responsibilities: ["طراحی رابط کاربری (UI) و تجربه کاربری (UX)", "پیاده‌سازی طرح‌ها در Figma", "توسعه کامپوننت‌های وب با Next.js"] },
+        { id: "m5", name: "علی", confirmed: false, roles: [{title: "رهبر تیم ربات", tag: "lead"}, {title: "توسعه‌دهنده ربات", tag: "bot"}], responsibilities: ["رهبری تیم توسعه ربات", "طراحی معماری ربات تلگرام", "تعریف و مدیریت دستورات اصلی ربات (SVO)"] },
+        { id: "m6", name: "محمد", confirmed: false, roles: [{title: "توسعه‌دهنده ربات", tag: "bot"}], responsibilities: ["پیاده‌سازی دستورات و فیچرهای ربات", "کار با کتابخانه python-telegram-bot", "دیباگ و تست عملکرد ربات"] },
+      ],
+      joinRequests: [{ id: "jr1", name: "سارا", skills: "React, TypeScript", message: "علاقه زیادی به همکاری در بخش فرانت‌اند دارم.", contact: "sara@example.com" }]
+    };
+
+    const randomAvatar = () => {
+      const images = ["https://placehold.co/64x64/161b22/e3b341?text=م",
+      "https://placehold.co/64x64/161b22/60a5fa?text=م",
+      "https://placehold.co/64x64/161b22/f472b6?text=ع",
+      "https://placehold.co/64x64/161b22/34d399?text=ا",
+      "https://placehold.co/64x64/161b22/e3b341?text=م",
+      "https://placehold.co/64x64/161b22/60a5fa?text=م",
+      "https://placehold.co/64x64/161b22/c084fc?text=ا",
+      "https://placehold.co/64x64/161b22/f472b6?text=ع",
+      "https://placehold.co/64x64/161b22/f472b6?text=م"]
+
+      return images[Math.floor(Math.random() * images.length)];
+    }
+
+    // --- GLOBAL ELEMENTS & STATE ---
+    const loginView = document.getElementById('view-login');
+    const mainApp = document.getElementById('main-app');
+    const contentArea = document.getElementById('content-area');
+    const modalContainer = document.getElementById('modal-container');
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileHeaderTitle = document.getElementById('mobile-header-title');
+    let activeCharts = [];
+
+    // --- TEMPLATES ---
+    const templates = {
+      proposal: (data) => `
+                <h1 class="text-4xl font-black mb-8 text-white">پروپوزال محصول: <span class="gradient-text">هم‌قدم</span></h1>
+                <div class="section-card">
+                    <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-eye text-violet-400 mr-3"></i>چشم‌انداز</h2>
+                    <p class="text-lg text-gray-300 leading-relaxed">${data.proposal.vision}</p>
+                </div>
+                <div class="section-card">
+                    <h2 class="text-3xl font-bold mb-4 flex items-center"><i class="fas fa-bullseye text-violet-400 mr-3"></i>ماموریت</h2>
+                    <p class="text-lg text-gray-300 leading-relaxed">${data.proposal.mission}</p>
+                </div>
+                <div class="section-card">
+                    <h2 class="text-2xl font-bold mb-6 text-center">آشنایی با تیم پروژه</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                    ${data.team.map(m => `
+                        <div class="member-card" data-action="open-member-modal" data-member-id="${m.id}">
+                            <img src="${m.avatar || randomAvatar()}" alt="Avatar" class="member-avatar">
+                            <h4 class="font-bold text-xl text-white">${m.name}</h4>
+                            <div class="mt-2 flex flex-wrap justify-center gap-1">
+                                ${m.roles.map(r => `<span class="role-tag role-tag-${r.tag}">${r.title}</span>`).join('')}
+                            </div>
+                        </div>`).join('')}
+                    </div>
+                </div>
+                 <div class="section-card">
+                    <h2 class="text-2xl font-bold mb-6 text-center">به ما بپیوندید!</h2>
+                    <form id="proposal-join-form" class="max-w-xl mx-auto space-y-4">
+                        <input type="text" name="name" required class="input-field w-full" placeholder="نام کامل شما">
+                        <input type="text" name="skills" required class="input-field w-full" placeholder="مهارت‌های اصلی (مثال: Python, UI/UX)">
+                        <button type="submit" class="w-full primary-btn py-2 font-bold">ارسال درخواست اولیه</button>
+                    </form>
+                </div>
+                `,
+      team: (data) => `
+                 <h1 class="text-4xl font-bold text-white mb-8">مدیریت تیم پروژه</h1>
+                <div class="section-card">
+                    <h2 class="text-2xl font-bold mb-6 text-center">اعضای کلیدی تیم</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    ${data.team.map(m => `
+                        <div class="member-card" data-action="open-member-modal" data-member-id="${m.id}">
+                            <img src="${m.avatar || randomAvatar()}" alt="Avatar" class="member-avatar">
+                            <h4 class="font-bold text-xl text-white">${m.name}</h4>
+                            <div class="mt-3 flex flex-wrap justify-center gap-2">
+                                ${m.roles.map(r => `<span class="role-tag role-tag-${r.tag}">${r.title}</span>`).join('')}
+                            </div>
+                        </div>`).join('')}
+                    </div>
+                </div>
+                <div class="section-card">
+                     <h2 class="text-3xl font-bold mb-8 text-center text-white">نقشه هماهنگی تیم</h2>
+                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="synergy-column">
+                            <h3 class="text-yellow-400">رهبری</h3>
+                            ${data.team.filter(m => m.roles.some(r => r.tag === 'lead')).map(m => `
+                                <div class="synergy-person"><img src="${m.avatar || randomAvatar()}" alt="Avatar">
+                                <div><p class="font-bold text-white flex items-center">${m.name} <i class="fas fa-star text-yellow-400 mr-2 text-xs"></i></p></div></div>`).join('')}
+                        </div>
+                        <div class="synergy-column">
+                           <h3 class="text-green-400">بک‌اند</h3>
+                            ${data.team.filter(m => m.roles.some(r => r.tag === 'backend')).map(m => `
+                                <div class="synergy-person"><img src="${m.avatar || randomAvatar()}" alt="Avatar">
+                                <div><p class="font-bold text-white">${m.name}</p></div></div>`).join('')}
+                        </div>
+                        <div class="synergy-column">
+                           <h3 class="text-blue-400">فرانت‌اند</h3>
+                            ${data.team.filter(m => m.roles.some(r => r.tag === 'frontend')).map(m => `
+                                <div class="synergy-person"><img src="${m.avatar || randomAvatar()}" alt="Avatar">
+                                <div><p class="font-bold text-white">${m.name}</p></div></div>`).join('')}
+                        </div>
+                        <div class="synergy-column">
+                           <h3 class="text-pink-400">ربات</h3>
+                             ${data.team.filter(m => m.roles.some(r => r.tag === 'bot')).map(m => `
+                                <div class="synergy-person"><img src="${m.avatar || randomAvatar()}" alt="Avatar">
+                                <div><p class="font-bold text-white">${m.name}</p></div></div>`).join('')}
+                        </div>
+                     </div>
+                </div>
+                `,
+      timeline: (data) => {
+        const viewingPhase = data.phases.find(p => p.id === data.settings.viewingPhaseId);
+        const totalDuration = data.phases.reduce((sum, p) => sum + p.duration, 0);
+        return `
+                <h1 class="text-4xl font-bold text-white mb-8">تایم‌لاین و فازهای پروژه</h1>
+                <div class="section-card">
+                    <div class="p-4">
+                        <div class="timeline-track">
+                            ${data.phases.map(p => `
+                                <div class="timeline-progress-segment phase-${p.id} ${data.settings.activePhaseId === p.id ? 'ring-2 ring-white/50' : ''}"
+                                     style="width: ${(p.duration / totalDuration) * 100}%"
+                                     data-action="view-phase"
+                                     data-phase-id="${p.id}"
+                                     title="${p.title}: ${p.startDate} - ${p.endDate}"
+                                ></div>
+                            `).join('')}
+                        </div>
+                        <div class="timeline-labels">
+                            ${data.phases.map(p => `
+                                <div class="timeline-label ${data.settings.viewingPhaseId === p.id ? 'active-label' : ''}"
+                                     style="width: ${(p.duration / totalDuration) * 100}%">
+                                     ${p.title.split(':')[0]}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="mt-8 pt-8 border-t border-gray-700">
+                        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                            <div>
+                                <h2 class="text-3xl font-black text-white">${viewingPhase.title}</h2>
+                                <p class="text-sm text-gray-400 font-mono">${viewingPhase.startDate} - ${viewingPhase.endDate}</p>
+                            </div>
+                            ${viewingPhase.id === data.settings.activePhaseId
+                ? `<div class="font-bold text-green-400 bg-green-500/10 px-4 py-2 rounded-lg flex items-center gap-2"><i class="fas fa-check-circle"></i>فاز فعال</div>`
+                : `<button data-action="set-active-phase" data-phase-id="${viewingPhase.id}" class="primary-btn py-2 px-4 font-bold">فعال‌سازی این فاز</button>`
+        }
+                        </div>
+                        <div class="grid md:grid-cols-1 lg:grid-cols-2 gap-6 text-right">
+                            <div class="phase-info-card">
+                                <h3><i class="fas fa-bullseye text-violet-400 ml-2"></i>هدف اصلی</h3>
+                                <p class="text-gray-300 text-sm leading-relaxed">${viewingPhase.goal}</p>
+                            </div>
+                            <div class="phase-info-card">
+                                <h3><i class="fas fa-box-open text-violet-400 ml-2"></i>دستاوردها</h3>
+                                <ul class="space-y-2 text-sm">
+                                    ${viewingPhase.features.map(f => `<li>${f}</li>`).join('')}
+                                </ul>
+                            </div>
+                             <div class="phase-info-card lg:col-span-2">
+                                <h3><i class="fas fa-calendar-week text-violet-400 ml-2"></i>زمان‌بندی هفتگی</h3>
+                                <div class="week-grid">
+                                    ${viewingPhase.weeks.map(w => `<div class="week-box">هفته ${w}</div>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`
+      },
+      board: (data) => `
+                <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                    <div>
+                        <h1 class="text-3xl md:text-4xl font-bold text-white">بورد تسک‌ها</h1>
+                        <p class="text-gray-400 mt-2">فاز فعال: <span class="font-bold">${data.phases.find(p=>p.id===data.settings.activePhaseId).title}</span></p>
+                    </div>
+                    <button data-action="open-modal" data-modal="add-task" class="primary-btn font-bold py-2 px-4 flex items-center gap-2"><i class="fas fa-plus"></i>تسک جدید</button>
+                </div>
+                <div class="kanban-board">
+                ${['todo', 'doing', 'done'].map(status => `
+                    <div class="kanban-column" data-status="${status}">
+                        <h3 class="font-bold text-center mb-4 text-gray-400">${{todo: 'برای انجام', doing: 'در حال انجام', done: 'انجام شده'}[status]} (${data.tasks.filter(t => t.status === status).length})</h3>
+                        <div class="tasks-container min-h-[300px] space-y-4">
+                        ${data.tasks.filter(t => t.status === status).map(t => `
+                            <div class="kanban-card card-${t.team}" draggable="true" data-task-id="${t.id}">
+                                <p class="font-bold">${t.title}</p>
+                                <span class="text-sm text-gray-400">${t.assignee}</span>
+                            </div>`).join('')}
+                        </div>
+                    </div>`).join('')}
+                </div>`,
+      analysis: (data) => `
+                 <h1 class="text-4xl font-bold text-white mb-8">تحلیل وضعیت پروژه</h1>
+                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="section-card">
+                        <h2 class="text-2xl font-bold mb-4 text-center">تسک‌ها بر اساس وضعیت</h2>
+                        <canvas id="tasks-by-status-chart"></canvas>
+                    </div>
+                    <div class="section-card">
+                        <h2 class="text-2xl font-bold mb-4 text-center">تسک‌ها بر اساس تیم</h2>
+                        <canvas id="tasks-by-team-chart"></canvas>
+                    </div>
+                 </div>
+            `,
+      join: (data) => `
+                <div class="max-w-4xl mx-auto">
+                    <div class="section-card">
+                        <h2 class="text-2xl font-bold mb-6 text-center">فرم درخواست عضویت</h2>
+                        <form id="join-request-form" class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div><label class="block mb-2">نام کامل</label><input type="text" name="name" required class="input-field w-full"></div>
+                                <div><label class="block mb-2">اطلاعات تماس</label><input type="text" name="contact" required class="input-field w-full"></div>
+                            </div>
+                            <div><label class="block mb-2">مهارت‌های اصلی</label><input type="text" name="skills" required class="input-field w-full" placeholder="مثال: React, Figma"></div>
+                            <div><label class="block mb-2">پیام شما</label><textarea name="message" rows="4" class="input-field w-full"></textarea></div>
+                            <button type="submit" class="w-full primary-btn py-3 text-lg font-bold">ارسال درخواست</button>
+                        </form>
+                    </div>
+                    <div class="section-card">
+                         <h2 class="text-2xl font-bold mb-6">درخواست‌های در حال بررسی</h2>
+                         <div class="space-y-4">
+                         ${data.joinRequests.map(r => `
+                             <div class="bg-[#0d1117] p-4 rounded-lg flex justify-between items-center">
+                                 <div><p class="font-bold">${r.name}</p><p class="text-sm text-violet-400">${r.skills}</p></div>
+                                 <div class="flex gap-2">
+                                     <button data-action="approve-request" data-request-id="${r.id}" class="bg-green-600 hover:bg-green-700 text-white p-2 rounded-lg"><i class="fas fa-check"></i></button>
+                                     <button data-action="reject-request" data-request-id="${r.id}" class="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg"><i class="fas fa-times"></i></button>
+                                 </div>
+                             </div>`).join('') || '<p class="text-center text-gray-500">درخواستی برای بررسی وجود ندارد.</p>'}
+                         </div>
+                     </div>
+                </div>`,
+      docs: () => `
+                <h1 class="text-4xl font-bold text-white mb-8">مستندات جامع سیستم</h1>
+                <div class="section-card">
+                    <h2 class="text-3xl font-bold mb-4">معماری کلی</h2>
+                    <p class="text-gray-400 leading-relaxed">سیستم هم‌قدم از یک معماری سه لایه سرویس‌گرا بهره می‌برد. تمام منطق‌ها در **هسته مرکزی (Backend)** متمرکز شده و کلاینت‌ها (**وب** و **ربات**) صرفاً مصرف‌کننده و ارائه‌دهنده این منطق‌ها هستند. این نسخه نمایشی، یک شبیه‌سازی کامل از کلاینت وب است که برای توسعه سریع، تمام منطق را در خود جای داده است.</p>
+                </div>
+                <div class="section-card">
+                    <h2 class="text-3xl font-bold mb-4">موجودیت‌های اصلی (Entities)</h2>
+                    <ul class="list-disc list-inside space-y-3 text-gray-300">
+                        <li><strong>User:</strong> کاربر سیستم که می‌تواند عضو تیم‌ها باشد.</li>
+                        <li><strong>Team:</strong> گروهی از کاربران که برای یک هدف مشترک کار می‌کنند.</li>
+                        <li><strong>Phase:</strong> یک فاز اصلی از پروژه با اهداف و ویژگی‌های مشخص.</li>
+                        <li><strong>Task:</strong> یک کار یا وظیفه مشخص در یک فاز و هفته که به فردی تخصیص داده شده.</li>
+                    </ul>
+                </div>
+                <div class="section-card">
+                    <h2 class="text-3xl font-bold mb-4">داستان کاربر نمونه (سارا)</h2>
+                    <ol class="list-decimal list-inside space-y-3 text-gray-400">
+                        <li>سارا از طریق صفحه ورود وارد پلتفرم می‌شود.</li>
+                        <li>او ابتدا از بخش «پروپوزال محصول» دیدن می‌کند تا با اهداف کلی پروژه آشنا شود.</li>
+                        <li>سپس به بخش «تیم» رفته، با اعضا و نقش‌هایشان آشنا می‌شود و نقش خودش را به عنوان «طراح محصول» تایید می‌کند.</li>
+                        <li>او در «تایم‌لاین» نگاهی به نقشه راه کلی می‌اندازد و متوجه می‌شود که پروژه در فاز MVP قرار دارد.</li>
+                        <li>در نهایت وارد «بورد تسک‌ها» شده و تسک "طراحی وایرفریم‌ها" که به او محول شده را از ستون "برای انجام" به "در حال انجام" منتقل می‌کند.</li>
+                    </ol>
+                </div>
+                <div class="section-card">
+                    <h2 class="text-3xl font-bold mb-4">راهنمای راه‌اندازی و استفاده</h2>
+                    <p class="text-gray-400 leading-relaxed">این نسخه یک فایل HTML کاملاً مستقل است. برای اجرای آن، کافیست فایل را در مرورگر خود باز کنید. هیچ نیازی به سرور یا نصب وابستگی نیست. تمام داده‌ها به صورت ماک در داخل خود فایل تعریف شده‌اند.</p>
+                    <h3 class="font-bold text-xl mt-4 mb-2">گردش کار Git (پیشنهادی)</h3>
+                    <p class="text-gray-400">از مدل GitFlow استفاده می‌کنیم. تمام کدهای جدید در یک \`feature branch\` توسعه داده شده و پس از تکمیل، به شاخه \`develop\` مرج می‌شوند. شاخه \`main\` فقط برای نسخه‌های پایدار است.</p>
+                </div>`,
+      memberDetailModal: (memberId, data) => {
+        const member = data.team.find(m => m.id === memberId);
+        if (!member) return '';
+        return `
+                <div class="modal-overlay active" data-action="close-modal-overlay">
+                    <div class="modal-content">
+                        <button data-action="close-modal" class="absolute top-4 left-4 text-2xl text-gray-500 hover:text-white">&times;</button>
+                        <div class="text-center">
+                             <div class="relative w-24 h-24 mx-auto">
+                                <img src="${member.avatar || randomAvatar()}" alt="Avatar" class="w-24 h-24 rounded-full border-4 border-violet-500 -mt-12">
+                                <label for="avatar-upload" class="absolute bottom-0 right-0 bg-gray-800 rounded-full p-2 cursor-pointer hover:bg-gray-700">
+                                    <i class="fas fa-camera text-white"></i>
+                                    <input type="file" id="avatar-upload" class="hidden" accept="image/*" data-action="upload-avatar" data-member-id="${member.id}">
+                                </label>
+                            </div>
+                            <h2 class="text-3xl font-bold text-white mt-4">${member.name}</h2>
+                            <div class="mt-3 flex flex-wrap justify-center gap-2">
+                                ${member.roles.map(r => `<span class="role-tag role-tag-${r.tag}">${r.title}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="mt-8 text-right">
+                            <p class="text-gray-400 text-center mb-4">${member.bio}</p>
+                            <h3 class="font-bold text-xl mb-4 text-white">حوزه مسئولیت‌ها:</h3>
+                            <ul class="space-y-3 list-inside">
+                            ${member.responsibilities.map(resp => `<li class="flex items-start"><i class="fas fa-check-double text-violet-400 mt-1 ml-3"></i><span class="text-gray-300">${resp}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                         <div class="mt-8">
+                             ${!member.confirmed ? `<button data-action="confirm-role" data-member-id="${member.id}" class="w-full primary-btn font-bold py-2">قبول مسئولیت</button>` : `<p class="text-center font-bold text-green-400"><i class="fas fa-shield-alt"></i> عضویت تایید شده</p>`}
+                         </div>
+                    </div>
+                </div>`;
+      },
+      addTaskModal: (data) => `
+                <div class="modal-overlay active" data-action="close-modal-overlay">
+                    <div class="modal-content">
+                        <h2 class="text-2xl font-bold mb-4">افزودن تسک جدید</h2>
+                        <form id="add-task-form" class="space-y-4">
+                            <input type="text" name="title" required class="input-field w-full" placeholder="عنوان تسک">
+                            <select name="assignee" class="input-field w-full">${data.team.map(m => `<option>${m.name}</option>`).join('')}</select>
+                            <select name="team" class="input-field w-full"><option value="backend">بک‌اند</option><option value="frontend">فرانت‌اند</option><option value="bot">ربات</option><option value="design">طراحی</option></select>
+                            <button type="submit" class="w-full primary-btn py-2">ذخیره</button>
+                        </form>
+                    </div>
+                </div>`,
+      editTaskModal: (taskId, data) => {
+        const task = data.tasks.find(t => t.id === taskId);
+        if (!task) return '';
+        return `
+                <div class="modal-overlay active" data-action="close-modal-overlay">
+                    <div class="modal-content">
+                        <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold">ویرایش تسک</h2><button data-action="close-modal" class="text-2xl">&times;</button></div>
+                        <form id="edit-task-form" data-task-id="${taskId}" class="space-y-4">
+                            <div><label class="block mb-2 text-sm">عنوان</label><input type="text" name="title" value="${task.title}" class="input-field w-full"></div>
+                            <div><label class="block mb-2 text-sm">توضیحات</label><textarea name="description" rows="3" class="input-field w-full">${task.description || ''}</textarea></div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div><label class="block mb-2 text-sm">مسئول</label><select name="assignee" class="input-field w-full">${data.team.map(m => `<option value="${m.name}" ${task.assignee === m.name ? 'selected' : ''}>${m.name}</option>`).join('')}</select></div>
+                                <div><label class="block mb-2 text-sm">وضعیت</label><select name="status" class="input-field w-full"><option value="todo" ${task.status === 'todo' ? 'selected':''}>برای انجام</option><option value="doing" ${task.status === 'doing' ? 'selected':''}>در حال انجام</option><option value="done" ${task.status === 'done' ? 'selected':''}>انجام شده</option></select></div>
+                            </div>
+                            <button type="submit" class="w-full py-3 text-lg font-bold primary-btn rounded-lg">ذخیره تغییرات</button>
+                        </form>
+                    </div>
+                </div>`;
+      },
+      confirmModal: (config) => `
+                <div class="modal-overlay active" data-action="close-modal-overlay">
+                    <div class="modal-content max-w-sm"><h3 class="text-xl font-bold mb-4">${config.title}</h3><p class="text-gray-400 mb-6">${config.message}</p>
+                      <div class="flex justify-end gap-4">
+                          <button data-action="close-modal" class="secondary-btn py-2 px-4 rounded-lg">انصراف</button>
+                          <button data-action="${config.confirmAction}" class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg">تایید</button>
+                      </div>
+                    </div>
+                </div>`,
+    };
+
+    // --- RENDER FUNCTION ---
+    const renderView = (viewName) => {
+      const viewElement = document.getElementById(`view-${viewName}`);
+      if(!viewElement) return;
+      // Clear previous charts before rendering new view
+      activeCharts.forEach(chart => chart.destroy());
+      activeCharts = [];
+
+      viewElement.innerHTML = templates[viewName](appData);
+
+      if(viewName === 'analysis') {
+        renderAnalysisCharts();
+      }
+    };
+
+    // --- CHART RENDERING ---
+    const renderAnalysisCharts = () => {
+      const tasksByStatusCtx = document.getElementById('tasks-by-status-chart').getContext('2d');
+      const tasksByTeamCtx = document.getElementById('tasks-by-team-chart').getContext('2d');
+
+      const statusCounts = appData.tasks.reduce((acc, task) => {
+        acc[task.status] = (acc[task.status] || 0) + 1;
+        return acc;
+      }, {});
+
+      const teamCounts = appData.tasks.reduce((acc, task) => {
+        acc[task.team] = (acc[task.team] || 0) + 1;
+        return acc;
+      }, {});
+
+      const statusChart = new Chart(tasksByStatusCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['انجام شده', 'در حال انجام', 'برای انجام'],
+          datasets: [{
+            label: 'تسک‌ها',
+            data: [statusCounts.done || 0, statusCounts.doing || 0, statusCounts.todo || 0],
+            backgroundColor: ['#238636', '#58a6ff', '#7d8590'],
+            borderColor: 'var(--bg-tertiary)',
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { labels: { color: 'var(--text-primary)' } } } }
+      });
+      activeCharts.push(statusChart);
+
+      const teamChart = new Chart(tasksByTeamCtx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(teamCounts),
+          datasets: [{
+            label: 'تعداد تسک‌ها',
+            data: Object.values(teamCounts),
+            backgroundColor: ['#238636', '#58a6ff', '#db61a2', '#d2a8ff'],
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: { y: { ticks: { color: 'var(--text-secondary)' } }, x: { ticks: { color: 'var(--text-secondary)' } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+      activeCharts.push(teamChart);
+    };
+
+    // --- APP INITIALIZATION ---
+    function initMainApp() {
+      appData.settings.viewingPhaseId = appData.settings.activePhaseId;
+
+      const navLinks = document.querySelectorAll('.sidebar-link');
+      const views = document.querySelectorAll('.view-container');
+
+      const switchView = (viewName) => {
+        if(viewName === 'timeline') appData.settings.viewingPhaseId = appData.settings.activePhaseId;
+
+        const activeLink = document.querySelector(`.sidebar-link[data-view="${viewName}"]`);
+        if (activeLink) mobileHeaderTitle.textContent = activeLink.textContent.trim();
+
+        navLinks.forEach(link => link.classList.toggle('active', link.dataset.view === viewName));
+        views.forEach(view => view.classList.toggle('hidden', view.id !== `view-${viewName}`));
+        renderView(viewName);
+        if (window.innerWidth < 768) sidebar.classList.add('-translate-x-full');
+      };
+
+      navLinks.forEach(link => link.addEventListener('click', (e) => switchView(e.currentTarget.dataset.view)));
+      menuToggle.addEventListener('click', () => sidebar.classList.toggle('-translate-x-full'));
+
+      // --- EVENT DELEGATION ---
+      document.body.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+
+        const { action, modal, phaseId, memberId, requestId } = target.dataset;
+
+        const openModal = (type, dataId = null) => {
+          let template = '';
+          if (type === 'member-detail') {
+            template = templates.memberDetailModal(dataId, appData);
+          }
+          if (template) modalContainer.innerHTML = template;
+        };
+
+        const closeModal = () => modalContainer.innerHTML = '';
+
+        const actions = {
+          'view-phase': () => {
+            appData.settings.viewingPhaseId = phaseId;
+            renderView('timeline');
+          },
+          'set-active-phase': () => {
+            appData.settings.activePhaseId = phaseId;
+            appData.settings.viewingPhaseId = phaseId;
+            renderView('timeline');
+          },
+          'open-member-modal': () => modalContainer.innerHTML = templates.memberDetailModal(memberId, appData),
+          'open-modal': () => openModal(modal, taskId),
+          'close-modal': closeModal,
+
+          'reject-request': () => {
+            appData.joinRequests = appData.joinRequests.filter(r => r.id !== requestId);
+            renderView('join');
+          },
+          'close-modal-overlay': (e) => { if (e.target.classList.contains('modal-overlay')) modalContainer.innerHTML = ''; },
+
+
+          'confirm-role': () => {
+            const member = appData.team.find(m => m.id === memberId);
+            if(member) member.confirmed = true;
+            closeModal();
+            renderView('team');
+          },
+          'delete-member': () => {
+            const member = appData.team.find(m => m.id === memberId);
+            openModal('confirm', { title: 'حذف عضو', message: `آیا از حذف "${member.name}" مطمئن هستید؟`, confirmAction: `delete-member-confirm" data-member-id="${memberId}` });
+          },
+          'delete-member-confirm': () => {
+            appData.team = appData.team.filter(m => m.id !== target.dataset.memberId);
+            closeModal();
+            renderView('team');
+          },
+          'approve-request': () => {
+            const reqIndex = appData.joinRequests.findIndex(r => r.id === requestId);
+            if (reqIndex > -1) {
+              const req = appData.joinRequests.splice(reqIndex, 1)[0];
+              appData.team.push({id: `m${Date.now()}`, name: req.name, roles: [{title: "توسعه‌دهنده جدید", tag: 'frontend'}], confirmed: false, responsibilities: ["همکاری در توسعه کامپوننت‌های جدید"] });
+              renderView('join');
+              renderView('team');
+            }
+          },
+          'activate-phase': () => {
+            appData.settings.activePhaseId = phaseId;
+            renderView('timeline');
+          },
+        };
+
+        if (actions[action]) actions[action](e);
+      });
+
+      // Form Submissions
+      document.body.addEventListener('submit', e => {
+        e.preventDefault();
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        if (form.id === 'add-task-form') {
+          appData.tasks.push({ id: `t${Date.now()}`, status: 'todo', phaseId: appData.settings.activePhaseId, ...data });
+          modalContainer.innerHTML = '';
+          renderView('board');
+        }
+        if(form.id === 'proposal-join-form' || form.id === 'join-request-form') {
+          appData.joinRequests.push({id: `jr${Date.now()}`, ...data});
+          form.reset();
+          alert('درخواست شما با موفقیت ثبت شد!');
+        }
+      });
+
+      // Drag and Drop for Kanban
+      let draggedTaskId = null;
+      document.body.addEventListener('dragstart', e => {
+        if (e.target.classList.contains('kanban-card')) {
+          draggedTaskId = e.target.dataset.taskId;
+          e.target.classList.add('dragging');
+        }
+      });
+      document.body.addEventListener('dragend', e => {
+        if (e.target.classList.contains('kanban-card')) {
+          e.target.classList.remove('dragging');
+        }
+      });
+      document.body.addEventListener('dragover', e => {
+        e.preventDefault();
+        const column = e.target.closest('.kanban-column');
+        if (column) {
+          column.classList.add('drag-over');
+        }
+      });
+      document.body.addEventListener('dragleave', e => {
+        const column = e.target.closest('.kanban-column');
+        if (column) {
+          column.classList.remove('drag-over');
+        }
+      });
+      document.body.addEventListener('drop', e => {
+        e.preventDefault();
+        const column = e.target.closest('.kanban-column');
+        if (column && draggedTaskId) {
+          const task = appData.tasks.find(t => t.id === draggedTaskId);
+          if (task) {
+            task.status = column.dataset.status;
+            renderView('board');
+          }
+        }
+        document.querySelectorAll('.kanban-column').forEach(c => c.classList.remove('drag-over'));
+      });
+
+      // Avatar Upload
+      document.body.addEventListener('change', e => {
+        const target = e.target.closest('[data-action="upload-avatar"]');
+        if (target && e.target.files && e.target.files[0]) {
+          const memberId = target.dataset.memberId;
+          const member = appData.team.find(m => m.id === memberId);
+          if (member) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              member.avatar = e.target.result;
+              modalContainer.innerHTML = templates.memberDetailModal(memberId, appData); // Re-render modal
+            }
+            reader.readAsDataURL(e.target.files[0]);
+          }
+        }
+      });
+
+      switchView('proposal');
+    }
+
+    const loginForm = document.getElementById('login-form');
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (e.target.username.value === 'demo' && e.target.password.value === '1234') {
+        loginView.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        initMainApp();
+      }
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پلتفرم مدیریت پروژه هم‌قدم</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="background-wrap">
+  <div class="ball ball-1"></div> <div class="ball ball-2"></div> <div class="ball ball-3"></div>
+</div>
+
+<div id="view-loading" class="min-h-screen flex items-center justify-center p-4">
+  <div class="text-center">
+    <i class="fas fa-spinner fa-spin text-5xl" style="color: var(--accent-primary)"></i>
+    <p class="mt-4 text-lg" data-translate="loadingText">در حال بارگذاری اطلاعات...</p>
+  </div>
+</div>
+
+<div id="view-login" class="min-h-screen hidden items-center justify-center p-4 flex">
+  <div id="login-card" class="w-full max-w-md p-8 space-y-8 section-card rounded-2xl shadow-2xl"></div>
+</div>
+
+<div id="view-public" class="hidden">
+  <header class="p-4 sticky top-0 z-30 flex justify-between items-center backdrop-blur-sm border-b" style="background-color: var(--bg-header); border-color: var(--border-color)">
+    <div class="flex items-center gap-4">
+      <i class="fas fa-rocket text-2xl" style="color: var(--accent-primary)"></i>
+      <h1 id="public-header-title" class="text-xl font-bold"></h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <button data-action="go-to-public-view" data-view="join" class="secondary-btn font-bold py-2 px-4">درخواست عضویت</button>
+      <button data-action="show-login" class="primary-btn font-bold py-2 px-4">ورود</button>
+    </div>
+  </header>
+  <main id="public-content-area" class="p-4 md:p-8 overflow-y-auto" style="height: calc(100vh - 70px);">
+    <div id="view-public-proposal" class="view-container"></div>
+    <div id="view-public-join" class="view-container hidden">
+
+      <header class="showcase-header">
+        <i class="fas fa-meteor fa-3x text-white"></i>
+        <h1 class="text-5xl font-black mt-4">با هم به سوی آینده قدم میزنیم</h1>
+        <p class="text-xl mt-2 text-gray-400">پروژه‌های نوآورانه ما را کشف کرده و به تیم‌های ما بپیوندید.</p>
+      </header>
+
+      <div id="projects-grid" class="projects-grid">
+        <!-- کارت‌های پروژه به صورت داینامیک اینجا قرار می‌گیرند -->
+      </div>
+
+      <div class="login-prompt">
+        <p>عضو تیم هستید؟ <a href="../../../versions/hamqadam-stable-4.html" class="font-bold hover:underline">وارد پنل مدیریت شوید</a></p>
+      </div>
+    </div>
+  </main>
+</div>
+
+
+<div id="main-app" class="hidden flex h-screen">
+  <aside id="sidebar" class="w-64 sidebar p-4 flex-shrink-0 flex flex-col z-40 fixed md:relative h-full transform transition-transform duration-300 ease-in-out"></aside>
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="md:hidden p-4 sticky top-0 z-30 flex justify-between items-center border-b mobile-header-bg backdrop-blur-sm" style="border-color: var(--border-color)">
+      <h1 id="mobile-header-title" class="text-lg font-bold"></h1>
+      <button id="menu-toggle" class="text-xl p-2"><i class="fas fa-bars"></i></button>
+    </header>
+    <main id="content-area" class="p-4 md:p-8 overflow-y-auto flex-1">
+      <div id="view-proposal" class="view-container hidden"></div>
+      <div id="view-team" class="view-container hidden"></div>
+      <div id="view-timeline" class="view-container hidden"></div>
+      <div id="view-board" class="view-container hidden"></div>
+      <div id="view-analysis" class="view-container hidden"></div>
+      <div id="view-join" class="view-container hidden"></div>
+      <div id="view-docs" class="view-container hidden"></div>
+    </main>
+  </div>
+</div>
+
+<div id="modal-container"></div>
+<script src="js/config.js"></script>
+<script src="js/elements.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/state.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/utility.js"></script>
+<script src="js/listeners.js"></script>
+
+
+</body>
+</html>

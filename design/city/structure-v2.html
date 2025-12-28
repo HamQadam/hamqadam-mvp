@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fa" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>شبیه‌سازی گشت و گذار در شهر - نسخه متحرک</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      font-family: 'Vazirmatn', sans-serif;
+      direction: rtl;
+      user-select: none;
+      background: linear-gradient(to bottom, #a0d8f7 0%, #eaf6ff 60%, #c4d9e8 100%);
+      position: relative;
+    }
+
+    /* آسمون با ابر متحرک */
+    #sky {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: -10;
+      overflow: hidden;
+      background: linear-gradient(to bottom, #87ceeb, #b0e0e6);
+    }
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.8;
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));
+      animation: moveClouds linear infinite;
+    }
+    .cloud:before, .cloud:after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+    }
+    .cloud:before {
+      width: 60px; height: 60px;
+      top: -30px; left: 10px;
+    }
+    .cloud:after {
+      width: 40px; height: 40px;
+      top: -15px; left: 45px;
+    }
+
+    .cloud1 {
+      width: 100px; height: 60px;
+      top: 50px; left: -150px;
+      animation-duration: 60s;
+    }
+    .cloud2 {
+      width: 80px; height: 50px;
+      top: 120px; left: -200px;
+      animation-duration: 45s;
+      animation-delay: 10s;
+    }
+    .cloud3 {
+      width: 120px; height: 70px;
+      top: 200px; left: -300px;
+      animation-duration: 75s;
+      animation-delay: 25s;
+    }
+
+    @keyframes moveClouds {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(130vw); }
+    }
+
+    /* زمین و خیابون */
+    #ground {
+      position: fixed;
+      bottom: 0;
+      width: 100vw;
+      height: 200px;
+      background: linear-gradient(to top, #3a3a3a, #6b6b6b);
+      box-shadow: inset 0 10px 10px #444;
+      z-index: -5;
+    }
+
+    #cityMapContainer {
+      position: fixed;
+      top: 60px;
+      bottom: 100px;
+      left: 0; right: 0;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      cursor: grab;
+      background: #def0f9;
+      perspective: 1000px;
+    }
+
+    #cityMap {
+      position: relative;
+      width: 2000px;
+      height: 1500px;
+      background:
+              repeating-linear-gradient(
+                      0deg,
+                      #cfcfcf 0 40px,
+                      #bfbfbf 40px 50px
+              ),
+              repeating-linear-gradient(
+                      90deg,
+                      #cfcfcf 0 40px,
+                      #bfbfbf 40px 50px
+              );
+      box-shadow: 0 0 20px #aaa inset;
+      border-radius: 14px;
+    }
+
+    .business {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100px;
+      padding: 8px;
+      background: rgba(255 255 255 / 0.95);
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
+      cursor: pointer;
+      font-weight: 600;
+      color: #222;
+      text-align: center;
+      user-select: none;
+      animation: float 4s ease-in-out infinite;
+    }
+    .business img {
+      width: 44px;
+      height: 44px;
+      margin-bottom: 8px;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+      transition: transform 0.3s ease;
+    }
+
+    .business:hover {
+      transform: translateY(-12px) scale(1.15);
+      box-shadow: 0 8px 30px rgba(25, 118, 210, 0.7);
+      z-index: 20;
+      filter: brightness(1.15);
+      animation-play-state: paused;
+    }
+    .business:hover img {
+      transform: scale(1.4) rotate(7deg);
+    }
+
+    .business.dimmed {
+      filter: grayscale(80%) brightness(0.6);
+      pointer-events: none;
+      user-select: none;
+      animation-play-state: paused;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    #infoPanel {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 100px;
+      background: #fff;
+      border-top: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      font-size: 20px;
+      color: #1976d2;
+      box-shadow: 0 -2px 8px rgb(0 0 0 / 0.12);
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+<div id="sky">
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="cloud cloud3"></div>
+</div>
+
+<header>
+  <input type="search" id="searchBar" placeholder="جستجوی بیزینس..." autocomplete="off" />
+</header>
+
+<div id="cityMapContainer" tabindex="0">
+  <div id="cityMap">
+    <div class="business" style="top: 120px; left: 350px;" data-name="کافه سپید" tabindex="0">
+      <img src="https://img.icons8.com/color/48/000000/coffee.png" alt="کافه سپید" />
+      کافه سپید
+    </div>
+    <div class="business" style="top: 430px; left: 900px;" data-name="رستوران نارنج" tabindex="0">
+      <img src="https://img.icons8.com/color/48/000000/restaurant.png" alt="رستوران نارنج" />
+      رستوران نارنج
+    </div>
+    <div class="business" style="top: 720px; left: 1300px;" data-name="کتابفروشی کتابستان" tabindex="0">
+      <img src="https://img.icons8.com/color/48/000000/book.png" alt="کتابفروشی کتابستان" />
+      کتابفروشی کتابستان
+    </div>
+    <div class="business" style="top: 1150px; left: 1750px;" data-name="سوپرمارکت بهار" tabindex="0">
+      <img src="https://img.icons8.com/color/48/000000/supermarket.png" alt="سوپرمارکت بهار" />
+      سوپرمارکت بهار
+    </div>
+  </div>
+</div>
+
+<div id="ground"></div>
+
+<div id="infoPanel">یک بیزینس را انتخاب کنید</div>
+
+<script>
+  const searchInput = document.getElementById('searchBar');
+  const businesses = document.querySelectorAll('.business');
+  const infoPanel = document.getElementById('infoPanel');
+  const mapContainer = document.getElementById('cityMapContainer');
+
+  // جستجو و فیلتر بیزینس‌ها
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    let anyVisible = false;
+    businesses.forEach(biz => {
+      const name = biz.dataset.name.toLowerCase();
+      if (name.includes(q)) {
+        biz.classList.remove('dimmed');
+        biz.style.display = 'flex';
+        anyVisible = true;
+      } else {
+        biz.classList.add('dimmed');
+      }
+    });
+    if (!anyVisible) {
+      infoPanel.textContent = 'هیچ بیزینسی یافت نشد.';
+    } else {
+      infoPanel.textContent = 'یک بیزینس را انتخاب کنید';
+    }
+  });
+
+  // انتخاب بیزینس
+  businesses.forEach(biz => {
+    biz.addEventListener('click', () => {
+      infoPanel.textContent = `شما ${biz.dataset.name} را انتخاب کردید`;
+    });
+    biz.addEventListener('keydown', e => {
+      if (e.key === "Enter" || e.key === " ") {
+        biz.click();
+        e.preventDefault();
+      }
+    });
+  });
+
+  // حرکت نقشه با درگ موس
+  let isDragging = false;
+  let startX, startY, scrollLeft, scrollTop;
+
+  mapContainer.addEventListener('mousedown', e => {
+    isDragging = true;
+    startX = e.pageX - mapContainer.offsetLeft;
+    startY = e.pageY - mapContainer.offsetTop;
+    scrollLeft = mapContainer.scrollLeft;
+    scrollTop = mapContainer.scrollTop;
+    mapContainer.style.cursor = 'grabbing';
+  });
+
+  mapContainer.addEventListener('mouseleave', () => {
+    isDragging = false;
+    mapContainer.style.cursor = 'grab';
+  });
+
+  mapContainer.addEventListener('mouseup', () => {
+    isDragging = false;
+    mapContainer.style.cursor = 'grab';
+  });
+
+  mapContainer.addEventListener('mousemove', e => {
+    if(!isDragging) return;
+    e.preventDefault();
+    const x = e.pageX - mapContainer.offsetLeft;
+    const y = e.pageY - mapContainer.offsetTop;
+    const walkX = (x - startX) * 1.5; // سرعت اسکرول
+    const walkY = (y - startY) * 1.5;
+    mapContainer.scrollLeft = scrollLeft - walkX;
+    mapContainer.scrollTop = scrollTop - walkY;
+  });
+
+</script>
+</body>
+</html>
